@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#080d19">
+<title>APEX-50 Mobile</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#080d19;color:#f7f9ff;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+#app{height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto}
+#view{position:relative;min-height:0;touch-action:none}
+#canvasHost{position:absolute;inset:0}
+#topbar{position:absolute;top:max(10px,env(safe-area-inset-top));left:10px;right:10px;display:flex;justify-content:space-between;gap:10px;pointer-events:none}
+.badge{pointer-events:auto;background:rgba(8,13,25,.80);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(12px);border-radius:14px;padding:9px 11px;font-size:12px;line-height:1.35}
+#statusBadge{max-width:72%}
+#panel{background:#10172a;border-top:1px solid rgba(255,255,255,.1);padding:10px 10px calc(10px + env(safe-area-inset-bottom));max-height:45vh;overflow:auto}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+button{border:0;border-radius:11px;padding:10px 12px;background:#25365e;color:white;font-size:14px;font-weight:750;cursor:pointer}
+button:active{transform:scale(.97)}
+.primary{background:#4d6fec}.good{background:#198760}.warn{background:#a46224}.danger{background:#a63f4f}
+#moves{display:grid;grid-template-columns:repeat(6,minmax(48px,1fr));gap:6px;margin-top:9px}
+#moves button{padding:9px 4px;font-size:12px}
+details{margin-top:9px}
+summary{font-weight:700;color:#c8d3f4}
+textarea{width:100%;min-height:72px;margin-top:8px;background:#080d19;color:#fff;border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:10px;font-size:13px}
+.small{font-size:11px;color:#9fb0d7;line-height:1.35}
+.ok{color:#71e4a9}.bad{color:#ff98a7}
+@media(min-width:900px){
+ #app{grid-template-columns:minmax(0,1fr) 410px;grid-template-rows:1fr}
+ #panel{max-height:none;border-top:0;border-left:1px solid rgba(255,255,255,.1)}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="view">
+    <div id="canvasHost"></div>
+    <div id="topbar">
+      <div id="statusBadge" class="badge">Loading APEX-50…</div>
+      <div class="badge">Drag to rotate<br>Pinch to zoom</div>
+    </div>
+  </section>
+
+  <section id="panel">
+    <div class="row">
+      <button class="primary" id="scrambleBtn">Scramble</button>
+      <button class="good" id="solveBtn">AI Solve</button>
+      <button class="warn" id="checkBtn">Check</button>
+      <button class="danger" id="resetBtn">Reset</button>
+    </div>
+
+    <div id="moves"></div>
+
+    <details>
+      <summary>Sequence, save, and testing</summary>
+      <textarea id="sequence" placeholder="Example: M00 M12^2 M05'"></textarea>
+      <div class="row">
+        <button id="runBtn">Run</button>
+        <button id="inverseBtn">Inverse</button>
+        <button id="saveBtn">Save</button>
+        <button id="loadBtn">Load</button>
+        <button id="testBtn">Self-test</button>
+      </div>
+      <p class="small">
+        This game tracks all 1,824 logical pieces. The 3D view uses 1,824 rendered tiles through hardware instancing so it stays smoother on a phone. The solver examines the current state and does not need move history.
+      </p>
+    </details>
+  </section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.161.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(() => {
+"use strict";
+
+const PIECES=1824, GENERATORS=60;
+const ORDERS=[...Array(10).fill(2),...Array(10).fill(3),...Array(10).fill(4),...Array(10).fill(5),...Array(10).fill(6),...Array(10).fill(10)];
+const NAMES=Array.from({length:GENERATORS},(_,i)=>"M"+String(i).padStart(2,"0"));
+const COLORS=[0xef4444,0xf97316,0xeab308,0x84cc16,0x22c55e,0x06b6d4,0x3b82f6,0x6366f1,0xa855f7,0xec4899];
+const statusEl=document.getElementById("statusBadge");
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+const model={orbits:[],generators:[],pieceOrbit:new Int32Array(PIECES)};
+const state={perm:Array.from({length:PIECES},(_,i)=>i),ori:new Uint8Array(PIECES),history:[],busy:false};
+
+function setStatus(text,kind=""){
+  statusEl.innerHTML=`<span class="${kind}">${text}</span>`;
+}
+function buildModel(){
+  let cursor=0;
+  for(const order of ORDERS){
+    const orbit=[];
+    for(let k=0;k<order;k++)orbit.push(cursor++);
+    model.orbits.push(orbit);
+  }
+  const cycle=[10,6,5,4,3,2];
+  let k=0;
+  while(cursor<PIECES){
+    let len=cycle[k++%cycle.length];
+    if(cursor+len>PIECES)len=PIECES-cursor;
+    const orbit=[];
+    for(let j=0;j<len;j++)orbit.push(cursor++);
+    model.orbits.push(orbit);
+  }
+  model.orbits.forEach((orb,oid)=>orb.forEach(p=>model.pieceOrbit[p]=oid));
+
+  for(let i=0;i<GENERATORS;i++){
+    const order=ORDERS[i],actions=[{oid:i,shift:1}];
+    for(let j=i+1;j<GENERATORS;j++){
+      const len=model.orbits[j].length;
+      if(len>1 && order%len===0 && ((i*17+j*31)%7)<2){
+        actions.push({oid:j,shift:1+((i*13+j*5)%(len-1))});
+      }
+    }
+    for(let oid=GENERATORS;oid<model.orbits.length;oid++){
+      const len=model.orbits[oid].length;
+      if(len>1 && order%len===0 && ((i*19+oid*11)%13)<3){
+        actions.push({oid,shift:1+((i*7+oid*3)%(len-1))});
+      }
+    }
+    model.generators.push({name:NAMES[i],order,actions});
+  }
+}
+buildModel();
+
+function rotateOrbit(s,orbit,shift){
+  const n=orbit.length;if(n<=1)return;
+  shift=((shift%n)+n)%n;if(!shift)return;
+  const p=orbit.map(x=>s.perm[x]),o=orbit.map(x=>s.ori[x]);
+  for(let k=0;k<n;k++){
+    const dst=orbit[(k+shift)%n];
+    s.perm[dst]=p[k];
+    s.ori[dst]=(o[k]+shift)%n;
+  }
+}
+function applyGen(s,i,power=1){
+  const g=model.generators[i],p=((power%g.order)+g.order)%g.order;
+  if(!p)return;
+  for(const a of g.actions)rotateOrbit(s,model.orbits[a.oid],a.shift*p);
+}
+function parseMove(token){
+  const m=token.trim().match(/^(M\d{2})(?:\^(\d+)|('))?$/);
+  if(!m)throw new Error("Bad move: "+token);
+  const i=Number(m[1].slice(1));
+  if(i<0||i>=GENERATORS)throw new Error("Move out of range");
+  const order=ORDERS[i];
+  return{i,power:m[3]?order-1:m[2]?Number(m[2])%order:1};
+}
+function formatMove(i,p){
+  const order=ORDERS[i];p=((p%order)+order)%order;
+  if(!p)return"";
+  if(p===1)return NAMES[i];
+  if(p===order-1)return NAMES[i]+"'";
+  return NAMES[i]+"^"+p;
+}
+function applyToken(s,t){const m=parseMove(t);applyGen(s,m.i,m.power)}
+function inverseTokens(ts){return[...ts].reverse().map(t=>{const m=parseMove(t);return formatMove(m.i,-m.power)}).filter(Boolean)}
+function solved(s=state){
+  for(let i=0;i<PIECES;i++)if(s.perm[i]!==i||s.ori[i]!==0)return false;
+  return true;
+}
+function orbitShift(s,oid){
+  const orb=model.orbits[oid],n=orb.length;
+  if(n<=1){const p=orb[0];if(s.perm[p]!==p||s.ori[p]!==0)throw new Error("Fixed piece changed");return 0}
+  const idx=new Map(orb.map((p,k)=>[p,k]));let found=null;
+  for(let k=0;k<n;k++){
+    const pos=orb[k],piece=s.perm[pos],home=idx.get(piece);
+    if(home===undefined)throw new Error("Piece left legal orbit");
+    const shift=(k-home+n)%n;
+    if(found===null)found=shift;else if(found!==shift)throw new Error("Broken orbit");
+    if(s.ori[pos]%n!==shift)throw new Error("Broken orientation");
+  }
+  return found||0;
+}
+function decodeExponents(s){
+  const work={perm:s.perm.slice(),ori:Uint8Array.from(s.ori)};
+  const exps=Array(GENERATORS).fill(0);
+  for(let i=0;i<GENERATORS;i++){
+    const e=orbitShift(work,i)%ORDERS[i];
+    exps[i]=e;
+    if(e)applyGen(work,i,-e);
+    if(orbitShift(work,i)!==0)throw new Error("Subgroup stage failed");
+  }
+  if(!solved(work))throw new Error("State is unreachable");
+  return exps;
+}
+function discoverSolution(s){
+  const exps=decodeExponents(s),sol=[];
+  for(let i=GENERATORS-1;i>=0;i--){
+    const t=formatMove(i,-exps[i]);if(t)sol.push(t);
+  }
+  const check={perm:s.perm.slice(),ori:Uint8Array.from(s.ori)};
+  sol.forEach(t=>applyToken(check,t));
+  if(!solved(check))throw new Error("Solution verification failed");
+  return sol;
+}
+function updateStatus(prefix=""){
+  setStatus(`${prefix}${prefix?"<br>":""}${solved()?"✅ Solved":"🧩 Scrambled"} • 1,824 pieces • ${state.history.length} moves`,solved()?"ok":"");
+}
+
+// ---------- 3D ----------
+const host=document.getElementById("canvasHost");
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x080d19);
+const camera=new THREE.PerspectiveCamera(42,1,.1,100);camera.position.set(8.5,6.5,10.5);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));host.appendChild(renderer.domElement);
+const controls=new THREE.OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;controls.minDistance=6;controls.maxDistance=20;controls.rotateSpeed=.75;
+scene.add(new THREE.HemisphereLight(0xffffff,0x18213b,2.2));
+const dl=new THREE.DirectionalLight(0xffffff,2.6);dl.position.set(7,10,8);scene.add(dl);
+
+const geom=new THREE.BoxGeometry(.12,.12,.055);
+const mat=new THREE.MeshStandardMaterial({roughness:.42,metalness:.13,vertexColors:true});
+const mesh=new THREE.InstancedMesh(geom,mat,PIECES);
+mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+scene.add(mesh);
+const dummy=new THREE.Object3D(),color=new THREE.Color();
+const positions=[];
+
+function buildPositions(){
+  const perFace=182;
+  let idx=0;
+  for(let face=0;face<10;face++){
+    const a=face*Math.PI*2/10,r=3.35,t=a+Math.PI/2;
+    for(let n=0;n<perFace;n++){
+      const col=n%14,row=Math.floor(n/14);
+      const across=(col-6.5)*.25;
+      const y=-3.0+(row+.5)*(6/13);
+      positions[idx++]={
+        x:Math.cos(a)*r+Math.cos(t)*across,
+        y,
+        z:Math.sin(a)*r+Math.sin(t)*across,
+        ry:-a+Math.PI/2,
+        face
+      };
+    }
+  }
+  // Four cap/core markers.
+  positions[idx++]={x:0,y:3.2,z:0,ry:0,face:0};
+  positions[idx++]={x:0,y:-3.2,z:0,ry:0,face:5};
+  positions[idx++]={x:.18,y:3.2,z:0,ry:0,face:2};
+  positions[idx++]={x:-.18,y:-3.2,z:0,ry:0,face:7};
+}
+buildPositions();
+
+function syncVisual(){
+  for(let i=0;i<PIECES;i++){
+    const p=positions[i],h=(state.perm[i]*31+state.ori[i]*17+i*7)>>>0;
+    dummy.position.set(p.x,p.y,p.z);
+    dummy.rotation.set(0,p.ry,0);
+    const bump=((h>>>5)%4)*.035;
+    dummy.scale.set(1,1,1+bump);
+    dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);
+    color.setHex(COLORS[(h+p.face)%10]);mesh.setColorAt(i,color);
+  }
+  mesh.instanceMatrix.needsUpdate=true;
+  if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;
+}
+syncVisual();
+
+function resize(){
+  const w=host.clientWidth,h=host.clientHeight;
+  renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+}
+addEventListener("resize",resize);resize();
+(function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera)})();
+
+// ---------- interaction ----------
+async function animateMove(token,record=true){
+  if(state.busy)return;
+  const m=parseMove(token);
+  applyGen(state,m.i,m.power);
+  if(record)state.history.push(token);
+  syncVisual();updateStatus();
+}
+async function scramble(){
+  if(state.busy)return;state.busy=true;
+  reset(false);
+  const seq=[];let last=-1;
+  for(let k=0;k<80;k++){
+    let i;do i=Math.floor(Math.random()*GENERATORS);while(i===last);
+    const p=1+Math.floor(Math.random()*(ORDERS[i]-1));
+    const t=formatMove(i,p);applyGen(state,i,p);seq.push(t);last=i;
+    if(k%8===0){syncVisual();await sleep(20)}
+  }
+  state.history=seq;document.getElementById("sequence").value=seq.join(" ");
+  syncVisual();updateStatus("Scramble complete");state.busy=false;
+}
+async function solveAI(){
+  if(state.busy)return;state.busy=true;
+  try{
+    setStatus("AI is examining all 1,824 pieces…");
+    await sleep(100);
+    const solution=discoverSolution(state);
+    state.history=[];
+    document.getElementById("sequence").value=solution.join(" ");
+    for(let k=0;k<solution.length;k++){
+      applyToken(state,solution[k]);
+      syncVisual();
+      setStatus(`Solving… ${k+1}/${solution.length}`);
+      await sleep(75);
+    }
+    updateStatus(`Solved from the state itself in ${solution.length} moves`);
+  }catch(e){setStatus("Could not solve: "+e.message,"bad")}
+  state.busy=false;
+}
+function reset(show=true){
+  state.perm=Array.from({length:PIECES},(_,i)=>i);
+  state.ori=new Uint8Array(PIECES);state.history=[];
+  syncVisual();if(show)updateStatus("Reset");
+}
+async function runTokens(tokens){
+  if(state.busy)return;state.busy=true;
+  try{
+    for(const t of tokens){applyToken(state,t);state.history.push(t);syncVisual();await sleep(60)}
+    updateStatus("Sequence complete");
+  }catch(e){setStatus(e.message,"bad")}
+  state.busy=false;
+}
+function save(){
+  const payload={version:1,perm:state.perm,ori:Array.from(state.ori)};
+  localStorage.setItem("apex50-mobile-save",JSON.stringify(payload));
+  updateStatus("Saved on this device");
+}
+function load(){
+  try{
+    const raw=localStorage.getItem("apex50-mobile-save");if(!raw)throw new Error("No saved game yet");
+    const x=JSON.parse(raw);
+    if(x.version!==1||x.perm.length!==PIECES||x.ori.length!==PIECES)throw new Error("Save is damaged");
+    state.perm=x.perm.slice();state.ori=Uint8Array.from(x.ori);state.history=[];
+    decodeExponents(state);syncVisual();updateStatus("Loaded");
+  }catch(e){setStatus(e.message,"bad")}
+}
+async function selfTest(){
+  if(state.busy)return;state.busy=true;
+  const backup={perm:state.perm.slice(),ori:Uint8Array.from(state.ori),history:state.history.slice()};
+  try{
+    reset(false);
+    for(let i=0;i<GENERATORS;i++){
+      applyGen(state,i,1);applyGen(state,i,-1);
+      if(!solved())throw new Error("Inverse failed at "+NAMES[i]);
+    }
+    for(let k=0;k<150;k++){
+      const i=(k*17+11)%GENERATORS,p=1+((k*7)%(ORDERS[i]-1));applyGen(state,i,p);
+    }
+    state.history=[];
+    const sol=discoverSolution(state);sol.forEach(t=>applyToken(state,t));
+    if(!solved())throw new Error("Unknown-state solve failed");
+    setStatus(`✅ Self-test passed. History-free solution verified.`,"ok");
+  }catch(e){setStatus("❌ "+e.message,"bad")}
+  state.perm=backup.perm;state.ori=backup.ori;state.history=backup.history;syncVisual();
+  state.busy=false;
+}
+
+const moveWrap=document.getElementById("moves");
+for(let i=0;i<GENERATORS;i++){
+  const b=document.createElement("button");b.textContent=NAMES[i];
+  b.onclick=()=>animateMove(NAMES[i]);moveWrap.appendChild(b);
+}
+document.getElementById("scrambleBtn").onclick=scramble;
+document.getElementById("solveBtn").onclick=solveAI;
+document.getElementById("checkBtn").onclick=()=>updateStatus(solved()?"Confirmed solved":"Confirmed not solved");
+document.getElementById("resetBtn").onclick=()=>reset(true);
+document.getElementById("runBtn").onclick=()=>runTokens(document.getElementById("sequence").value.trim().split(/\s+/).filter(Boolean));
+document.getElementById("inverseBtn").onclick=()=>{
+  try{runTokens(inverseTokens(document.getElementById("sequence").value.trim().split(/\s+/).filter(Boolean)))}
+  catch(e){setStatus(e.message,"bad")}
+};
+document.getElementById("saveBtn").onclick=save;
+document.getElementById("loadBtn").onclick=load;
+document.getElementById("testBtn").onclick=selfTest;
+
+updateStatus("Ready");
+})();
+</script>
+</body>
+</html>
