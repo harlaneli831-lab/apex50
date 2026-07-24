@@ -1,36 +1,78 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#080d19">
-<title>APEX-50 Mobile</title>
+<meta name="theme-color" content="#070b16">
+<title>APEX-50 Deluxe</title>
 <style>
-:root{color-scheme:dark}
+:root{
+  color-scheme:dark;
+  --bg:#070b16;--panel:#10182a;--panel2:#0c1323;--line:rgba(255,255,255,.11);
+  --text:#f5f8ff;--muted:#aebbd9;--blue:#5074ef;--green:#1b966b;--orange:#b96b25;--red:#b84255;
+}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:#080d19;color:#f7f9ff;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
-#app{height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto}
-#view{position:relative;min-height:0;touch-action:none}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+button,select,input,textarea{font:inherit}
+#app{height:100%;display:grid;grid-template-columns:minmax(0,1fr) 420px}
+#view{position:relative;min-width:0;min-height:0;touch-action:none;overflow:hidden}
 #canvasHost{position:absolute;inset:0}
-#topbar{position:absolute;top:max(10px,env(safe-area-inset-top));left:10px;right:10px;display:flex;justify-content:space-between;gap:10px;pointer-events:none}
-.badge{pointer-events:auto;background:rgba(8,13,25,.80);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(12px);border-radius:14px;padding:9px 11px;font-size:12px;line-height:1.35}
-#statusBadge{max-width:72%}
-#panel{background:#10172a;border-top:1px solid rgba(255,255,255,.1);padding:10px 10px calc(10px + env(safe-area-inset-bottom));max-height:45vh;overflow:auto}
+#topbar{position:absolute;z-index:4;left:12px;right:12px;top:max(12px,env(safe-area-inset-top));display:flex;justify-content:space-between;align-items:flex-start;gap:10px;pointer-events:none}
+.glass{pointer-events:auto;background:rgba(8,13,25,.76);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:15px;padding:9px 11px;box-shadow:0 10px 35px rgba(0,0,0,.25)}
+#statusBadge{max-width:68%;font-size:12px;line-height:1.42}
+#viewTools{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+#viewTools button{padding:7px 9px;font-size:12px}
+#panel{background:linear-gradient(180deg,#111a2f,#0e1628);border-left:1px solid var(--line);padding:14px 14px calc(14px + env(safe-area-inset-bottom));overflow:auto;min-width:0}
+h1{font-size:23px;margin:0 0 4px}
+.subtitle{font-size:12px;color:var(--muted);line-height:1.4;margin-bottom:12px}
 .row{display:flex;gap:8px;flex-wrap:wrap}
-button{border:0;border-radius:11px;padding:10px 12px;background:#25365e;color:white;font-size:14px;font-weight:750;cursor:pointer}
-button:active{transform:scale(.97)}
-.primary{background:#4d6fec}.good{background:#198760}.warn{background:#a46224}.danger{background:#a63f4f}
-#moves{display:grid;grid-template-columns:repeat(6,minmax(48px,1fr));gap:6px;margin-top:9px}
-#moves button{padding:9px 4px;font-size:12px}
-details{margin-top:9px}
-summary{font-weight:700;color:#c8d3f4}
-textarea{width:100%;min-height:72px;margin-top:8px;background:#080d19;color:#fff;border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:10px;font-size:13px}
-.small{font-size:11px;color:#9fb0d7;line-height:1.35}
-.ok{color:#71e4a9}.bad{color:#ff98a7}
-@media(min-width:900px){
- #app{grid-template-columns:minmax(0,1fr) 410px;grid-template-rows:1fr}
- #panel{max-height:none;border-top:0;border-left:1px solid rgba(255,255,255,.1)}
+button{border:1px solid rgba(255,255,255,.08);border-radius:11px;padding:10px 12px;background:#27375e;color:white;font-weight:760;cursor:pointer;box-shadow:inset 0 1px rgba(255,255,255,.06)}
+button:hover{filter:brightness(1.12)}button:active{transform:scale(.975)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.primary{background:var(--blue)}.good{background:var(--green)}.warn{background:var(--orange)}.danger{background:var(--red)}
+.section{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.sectionTitle{font-weight:800;font-size:13px;color:#d7e0f8;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+#moves{display:grid;grid-template-columns:repeat(6,minmax(48px,1fr));gap:6px}
+#moves button{font-size:11px;padding:8px 3px}
+.controlGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+label{display:block;font-size:11px;color:var(--muted);margin-bottom:4px}
+select,input,textarea{width:100%;background:#080e1b;color:white;border:1px solid var(--line);border-radius:10px;padding:9px}
+textarea{min-height:76px;resize:vertical;font-size:12px}
+details{margin-top:10px}
+summary{font-weight:800;color:#d7e0f8;cursor:pointer}
+.small{font-size:11px;color:var(--muted);line-height:1.45}
+.guideBox{background:#0a1120;border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px}
+.guideStep{padding:9px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+.guideStep:last-child{border-bottom:0}
+.guideStep b{display:block;margin-bottom:3px;color:#e7edff}
+.alg{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:#060b15;border:1px solid rgba(255,255,255,.09);border-radius:8px;padding:7px;overflow:auto;white-space:nowrap;margin-top:5px}
+.stagePill{display:inline-block;font-size:10px;padding:3px 7px;border-radius:999px;background:#24345d;color:#dce5ff;margin-bottom:4px}
+#guidedSteps{max-height:280px;overflow:auto}
+.ok{color:#78e6ad}.bad{color:#ff9aaa}.busy{color:#ffd889}
+.legend{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:8px}
+.swatch{height:14px;border-radius:4px;border:1px solid rgba(255,255,255,.18)}
+#loadingScreen{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at center,#10182a,#070b16 70%);transition:opacity .35s}
+#loadingScreen.hidden{opacity:0;pointer-events:none}
+.loaderCard{width:min(420px,88vw);background:rgba(11,17,32,.9);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 30px 80px rgba(0,0,0,.4)}
+.loaderBar{height:8px;background:#080d19;border-radius:999px;overflow:hidden;margin-top:12px}
+.loaderFill{height:100%;width:0;background:linear-gradient(90deg,#5074ef,#21cfdb);transition:width .25s}
+.progressBar{height:8px;background:#070c17;border-radius:999px;overflow:hidden;margin-top:8px}
+.progressFill{height:100%;width:0;background:linear-gradient(90deg,#29d179,#21cfdb);transition:width .2s}
+.kbd{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:#050913;border:1px solid rgba(255,255,255,.14);border-radius:5px;padding:1px 5px;font-size:10px}
+.metricGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.metric{background:#0a1120;border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center}
+.metric strong{display:block;font-size:15px}
+.metric span{font-size:10px;color:var(--muted)}
+.toggleLine{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 0}
+input[type=checkbox]{width:auto;transform:scale(1.15)}
+#toast{position:absolute;z-index:7;left:50%;bottom:20px;transform:translateX(-50%) translateY(20px);opacity:0;transition:.22s;background:rgba(8,13,25,.92);border:1px solid var(--line);padding:9px 13px;border-radius:12px;font-size:12px;pointer-events:none}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(max-width:899px){
+  #app{grid-template-columns:1fr;grid-template-rows:minmax(0,58vh) minmax(0,42vh)}
+  #panel{border-left:0;border-top:1px solid var(--line);padding-top:10px}
+  #moves{grid-template-columns:repeat(5,minmax(48px,1fr))}
+  h1{font-size:19px}
 }
 </style>
 </head>
@@ -38,351 +80,634 @@ textarea{width:100%;min-height:72px;margin-top:8px;background:#080d19;color:#fff
 <div id="app">
   <section id="view">
     <div id="canvasHost"></div>
-    <div id="topbar">
-      <div id="statusBadge" class="badge">Loading APEX-50…</div>
-      <div class="badge">Drag to rotate<br>Pinch to zoom</div>
+    <div id="loadingScreen">
+      <div class="loaderCard">
+        <h2 style="margin:0 0 6px">Loading APEX-50 Deluxe</h2>
+        <div id="loadingText" class="small">Preparing the 1,824-piece model…</div>
+        <div class="loaderBar"><div id="loaderFill" class="loaderFill"></div></div>
+      </div>
     </div>
+    <div id="topbar">
+      <div id="statusBadge" class="glass">Starting…</div>
+      <div id="viewTools" class="glass">
+        <button id="cameraBtn">Center view</button>
+        <button id="explodeBtn">Explode</button>
+        <button id="labelsBtn">Glow</button>
+        <button id="qualityBtn">Quality: High</button>
+        <button id="pauseBtn">Pause</button>
+      </div>
+    </div>
+    <div id="toast"></div>
   </section>
 
-  <section id="panel">
+  <aside id="panel">
+    <h1>APEX-50 Deluxe</h1>
+    <div class="subtitle">A 10-sided, 1,824-piece mathematical twisty-puzzle simulator with overlapping moves and a solver that reads the current state.</div>
+
     <div class="row">
       <button class="primary" id="scrambleBtn">Scramble</button>
       <button class="good" id="solveBtn">AI Solve</button>
       <button class="warn" id="checkBtn">Check</button>
       <button class="danger" id="resetBtn">Reset</button>
+      <button id="undoBtn">Undo</button>
+      <button id="redoBtn">Redo</button>
     </div>
 
-    <div id="moves"></div>
+    <div class="section">
+      <div class="sectionTitle">Live statistics</div>
+      <div class="metricGrid">
+        <div class="metric"><strong id="moveMetric">0</strong><span>Moves</span></div>
+        <div class="metric"><strong id="solvedMetric">100%</strong><span>Solved</span></div>
+        <div class="metric"><strong id="timeMetric">0:00</strong><span>Session</span></div>
+      </div>
+      <div class="progressBar"><div id="solveProgress" class="progressFill"></div></div>
+    </div>
+
+    <div class="section">
+      <div class="sectionTitle">Puzzle behavior</div>
+      <div class="controlGrid">
+        <div>
+          <label for="shapeMode">Shape state</label>
+          <select id="shapeMode">
+            <option value="prism">Decagonal prism</option>
+            <option value="barrel">Barrel shift</option>
+            <option value="crown">Crown shift</option>
+            <option value="wave">Wave shift</option>
+          </select>
+        </div>
+        <div>
+          <label for="speed">Animation speed</label>
+          <select id="speed">
+            <option value="420">Slow</option>
+            <option value="230" selected>Normal</option>
+            <option value="90">Fast</option>
+            <option value="0">Instant</option>
+          </select>
+        </div>
+        <div>
+          <label for="scrambleLength">Scramble length</label>
+          <input id="scrambleLength" type="number" min="1" max="500" value="80">
+        </div>
+        <div>
+          <label for="solverMode">Solver display</label>
+          <select id="solverMode">
+            <option value="animate">Animate solution</option>
+            <option value="instant">Solve instantly</option>
+          </select>
+        </div>
+        <div>
+          <label for="moveFilter">Find a move</label>
+          <input id="moveFilter" placeholder="Example: M42">
+        </div>
+        <div>
+          <label for="paletteMode">Color palette</label>
+          <select id="paletteMode">
+            <option value="bright">Bright</option>
+            <option value="pastel">Pastel</option>
+            <option value="contrast">High contrast</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="sectionTitle"><span>60 overlapping moves</span><span id="pageLabel">1–30</span></div>
+      <div class="row" style="margin-bottom:7px">
+        <button id="movePrev">Moves 1–30</button>
+        <button id="moveNext">Moves 31–60</button>
+        <button id="primeToggle">Prime: off</button>
+      </div>
+      <div id="moves"></div>
+    </div>
+
+
 
     <details>
-      <summary>Sequence, save, and testing</summary>
-      <textarea id="sequence" placeholder="Example: M00 M12^2 M05'"></textarea>
-      <div class="row">
-        <button id="runBtn">Run</button>
-        <button id="inverseBtn">Inverse</button>
-        <button id="saveBtn">Save</button>
-        <button id="loadBtn">Load</button>
-        <button id="testBtn">Self-test</button>
+      <summary>Algorithm library</summary>
+      <div class="guideBox">
+        <div class="guideStep">
+          <span class="stagePill">Commutator</span>
+          <b>Three-orbit cycling pattern</b>
+          <div class="small">A conceptual commutator moves a small region while canceling most side effects.</div>
+          <div class="alg">A B A' B'</div>
+          <button class="algInsert" data-alg="M00 M10 M00' M10'">Insert example</button>
+        </div>
+        <div class="guideStep">
+          <span class="stagePill">Conjugate</span>
+          <b>Set up, perform, restore</b>
+          <div class="small">Move a target into a useful orbit, apply an algorithm, then undo the setup.</div>
+          <div class="alg">X A X'</div>
+          <button class="algInsert" data-alg="M04 M24 M04'">Insert example</button>
+        </div>
+        <div class="guideStep">
+          <span class="stagePill">Orbit cancellation</span>
+          <b>Cancel a detected cyclic offset</b>
+          <div class="small">This is the exact method used by the solver for each subgroup stage.</div>
+          <div class="alg">Mi^(-ei)</div>
+          <button class="algInsert" data-alg="M40' M41^2 M42">Insert example</button>
+        </div>
       </div>
-      <p class="small">
-        This game tracks all 1,824 logical pieces. The 3D view uses 1,824 rendered tiles through hardware instancing so it stays smoother on a phone. The solver examines the current state and does not need move history.
-      </p>
     </details>
-  </section>
+
+
+    <details open>
+      <summary>How to solve APEX-50</summary>
+      <div class="guideBox">
+        <div class="guideStep">
+          <span class="stagePill">Notation</span>
+          <b>Reading the algorithms</b>
+          <div class="small">
+            <code>M00</code> means turn move 00 once. <code>M00'</code> means turn it backward.
+            <code>M00^2</code> means turn it twice. Each move has its own order, so the prime move is always the exact inverse.
+          </div>
+        </div>
+        <div class="guideStep">
+          <span class="stagePill">Stage 1</span>
+          <b>Normalize the shape</b>
+          <div class="small">
+            Return the visual shape to <strong>Decagonal prism</strong>. Shape mode does not change the mathematical state, but it makes the piece layout easier to read.
+          </div>
+          <div class="alg">Shape state → Decagonal prism</div>
+        </div>
+        <div class="guideStep">
+          <span class="stagePill">Stage 2</span>
+          <b>Solve signature orbits M00–M19</b>
+          <div class="small">
+            These are the smallest subgroup stages. For each orbit, inspect its cyclic offset and apply the inverse power.
+          </div>
+          <div class="alg">For Mi with offset e: apply Mi^(-e)</div>
+        </div>
+        <div class="guideStep">
+          <span class="stagePill">Stage 3</span>
+          <b>Solve middle subgroup M20–M39</b>
+          <div class="small">
+            These moves overlap later orbits but cannot disturb the already-cleared earlier signature orbits.
+          </div>
+          <div class="alg">M39^(-e39) ... M20^(-e20)</div>
+        </div>
+        <div class="guideStep">
+          <span class="stagePill">Stage 4</span>
+          <b>Solve outer subgroup M40–M59</b>
+          <div class="small">
+            Finish the remaining high-order cycles. The solution is verified against every one of the 1,824 piece positions and orientations.
+          </div>
+          <div class="alg">M59^(-e59) ... M40^(-e40)</div>
+        </div>
+        <div class="guideStep">
+          <span class="stagePill">Current scramble</span>
+          <b>Generate your exact guided solution</b>
+          <div class="row">
+            <button class="good" id="guideBtn">Create step-by-step guide</button>
+            <button id="nextGuideBtn">Do next step</button>
+            <button id="allGuideBtn">Run all steps</button>
+          </div>
+          <div id="guidedSteps" class="small">Scramble the puzzle, then tap <strong>Create step-by-step guide</strong>.</div>
+        </div>
+      </div>
+    </details>
+
+
+    <details>
+      <summary>Sequence, saves, and diagnostics</summary>
+      <div class="section" style="border-top:0;margin-top:4px;padding-top:6px">
+        <label for="sequence">Move sequence</label>
+        <textarea id="sequence" placeholder="Example: M00 M12^2 M05'"></textarea>
+        <div class="row">
+          <button id="runBtn">Run</button>
+          <button id="inverseBtn">Run inverse</button>
+          <button id="copyBtn">Copy solution</button>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button id="saveBtn">Save slot</button>
+          <button id="loadBtn">Load slot</button>
+          <button id="exportBtn">Export</button>
+          <button id="importBtn">Import</button>
+          <button id="testBtn">Self-test</button>
+        </div>
+        <p class="small">
+          The solver does not reverse history. It examines all 1,824 permutation and orientation entries, performs an exact subgroup decomposition, creates a solution, and verifies the result before applying it.
+        </p>
+      </div>
+    </details>
+
+
+    <details>
+      <summary>Accessibility and controls</summary>
+      <div class="guideBox">
+        <div class="toggleLine"><span>Autosave after each move</span><input id="autosaveToggle" type="checkbox" checked></div>
+        <div class="toggleLine"><span>Reduced motion</span><input id="reducedToggle" type="checkbox"></div>
+        <div class="toggleLine"><span>Sound effects</span><input id="soundToggle" type="checkbox"></div>
+        <div class="small">
+          Keyboard: <span class="kbd">S</span> scramble,
+          <span class="kbd">A</span> solve,
+          <span class="kbd">R</span> reset,
+          <span class="kbd">Z</span> undo,
+          <span class="kbd">Y</span> redo,
+          <span class="kbd">Space</span> pause.
+        </div>
+      </div>
+    </details>
+
+
+    <div class="section">
+      <div class="sectionTitle">Solved face colors</div>
+      <div class="legend" id="legend"></div>
+    </div>
+
+    <p class="small">
+      This is a complete abstract mathematical game. Its animations are conceptual, not proof that a real 1,824-piece plastic mechanism could turn without collisions.
+    </p>
+  </aside>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
-window.addEventListener("error", function (event) {
-  const badge = document.getElementById("statusBadge");
-  if (badge && badge.textContent.includes("Loading")) {
-    badge.innerHTML = '<span class="bad">3D library failed to load. Refresh the page and check your internet connection.</span>';
-  }
-});
-</script>
-<script>
 (() => {
 "use strict";
-
 const PIECES=1824, GENERATORS=60;
 const ORDERS=[...Array(10).fill(2),...Array(10).fill(3),...Array(10).fill(4),...Array(10).fill(5),...Array(10).fill(6),...Array(10).fill(10)];
 const NAMES=Array.from({length:GENERATORS},(_,i)=>"M"+String(i).padStart(2,"0"));
-const COLORS=[0xef4444,0xf97316,0xeab308,0x84cc16,0x22c55e,0x06b6d4,0x3b82f6,0x6366f1,0xa855f7,0xec4899];
-const statusEl=document.getElementById("statusBadge");
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-
+let PALETTE=[0xff4d5f,0xff8a2a,0xffdc3b,0x9ae052,0x29d179,0x21cfdb,0x4a8cff,0x755cff,0xb854f4,0xff54ad];
+const state={perm:Array.from({length:PIECES},(_,i)=>i),ori:new Uint8Array(PIECES),history:[],redo:[],busy:false};
 const model={orbits:[],generators:[],pieceOrbit:new Int32Array(PIECES)};
-const state={perm:Array.from({length:PIECES},(_,i)=>i),ori:new Uint8Array(PIECES),history:[],busy:false};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const $=id=>document.getElementById(id);
+let movePage=0,primeMode=false,exploded=false,glow=false,currentShape="prism";
+let guideSolution=[],guideIndex=0;
+let paused=false,qualityLevel=0,sessionStart=Date.now(),sessionTimer=null;
+let activePalette="bright";
+const PALETTES={
+ bright:[0xff4d5f,0xff8a2a,0xffdc3b,0x9ae052,0x29d179,0x21cfdb,0x4a8cff,0x755cff,0xb854f4,0xff54ad],
+ pastel:[0xff8793,0xffb274,0xffe88a,0xbce990,0x7ee1a6,0x79e1e8,0x8eb7ff,0xa89aff,0xd99af6,0xff9ed0],
+ contrast:[0xff002b,0xff6a00,0xffd500,0x82ff00,0x00e676,0x00e5ff,0x0066ff,0x512dff,0xbf00ff,0xff008c]
+};
+let toastTimer=null;
 
-function setStatus(text,kind=""){
-  statusEl.innerHTML=`<span class="${kind}">${text}</span>`;
+function toast(msg){
+  const el=$("toast");el.textContent=msg;el.classList.add("show");
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),1600);
+}
+function solvedPercent(){
+  let good=0;
+  for(let i=0;i<PIECES;i++)if(state.perm[i]===i&&state.ori[i]===0)good++;
+  return Math.round(good/PIECES*100);
+}
+function updateMetrics(){
+  const pct=solvedPercent();
+  $("moveMetric").textContent=state.history.length;
+  $("solvedMetric").textContent=pct+"%";
+  $("solveProgress").style.width=pct+"%";
+}
+function tinyBeep(freq=420){
+  if(!$("soundToggle")?.checked)return;
+  try{
+    const ctx=new (window.AudioContext||window.webkitAudioContext)();
+    const osc=ctx.createOscillator(),gain=ctx.createGain();
+    osc.frequency.value=freq;gain.gain.value=.025;osc.connect(gain);gain.connect(ctx.destination);
+    osc.start();gain.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.08);osc.stop(ctx.currentTime+.09);
+  }catch{}
+}
+function autoSave(){
+  if($("autosaveToggle")?.checked){
+    localStorage.setItem("apex50-autosave",JSON.stringify({v:2,perm:state.perm,ori:Array.from(state.ori),shape:currentShape}));
+  }
+}
+function setStatus(prefix="",kind=""){
+  const solvedNow=isSolved();
+  $("statusBadge").innerHTML=`<span class="${kind}">${prefix}${prefix?"<br>":""}${solvedNow?"✅ Solved":"🧩 Scrambled"} · 1,824 pieces · ${state.history.length} moves</span>`;
+  updateMetrics();
 }
 function buildModel(){
   let cursor=0;
   for(const order of ORDERS){
-    const orbit=[];
-    for(let k=0;k<order;k++)orbit.push(cursor++);
-    model.orbits.push(orbit);
+    const o=[];for(let k=0;k<order;k++)o.push(cursor++);
+    model.orbits.push(o);
   }
-  const cycle=[10,6,5,4,3,2];
-  let k=0;
+  const lens=[10,6,5,4,3,2];let k=0;
   while(cursor<PIECES){
-    let len=cycle[k++%cycle.length];
-    if(cursor+len>PIECES)len=PIECES-cursor;
-    const orbit=[];
-    for(let j=0;j<len;j++)orbit.push(cursor++);
-    model.orbits.push(orbit);
+    let n=lens[k++%lens.length];if(cursor+n>PIECES)n=PIECES-cursor;
+    const o=[];for(let j=0;j<n;j++)o.push(cursor++);
+    model.orbits.push(o);
   }
-  model.orbits.forEach((orb,oid)=>orb.forEach(p=>model.pieceOrbit[p]=oid));
-
+  model.orbits.forEach((o,oid)=>o.forEach(p=>model.pieceOrbit[p]=oid));
   for(let i=0;i<GENERATORS;i++){
     const order=ORDERS[i],actions=[{oid:i,shift:1}];
     for(let j=i+1;j<GENERATORS;j++){
-      const len=model.orbits[j].length;
-      if(len>1 && order%len===0 && ((i*17+j*31)%7)<2){
-        actions.push({oid:j,shift:1+((i*13+j*5)%(len-1))});
-      }
+      const n=model.orbits[j].length;
+      if(n>1&&order%n===0&&((i*17+j*31)%7)<2)actions.push({oid:j,shift:1+((i*13+j*5)%(n-1))});
     }
     for(let oid=GENERATORS;oid<model.orbits.length;oid++){
-      const len=model.orbits[oid].length;
-      if(len>1 && order%len===0 && ((i*19+oid*11)%13)<3){
-        actions.push({oid,shift:1+((i*7+oid*3)%(len-1))});
-      }
+      const n=model.orbits[oid].length;
+      if(n>1&&order%n===0&&((i*19+oid*11)%13)<3)actions.push({oid,shift:1+((i*7+oid*3)%(n-1))});
     }
     model.generators.push({name:NAMES[i],order,actions});
   }
 }
-buildModel();
+buildModel();$("loaderFill").style.width="30%";$("loadingText").textContent="Building overlapping move system…";
 
-function rotateOrbit(s,orbit,shift){
-  const n=orbit.length;if(n<=1)return;
-  shift=((shift%n)+n)%n;if(!shift)return;
-  const p=orbit.map(x=>s.perm[x]),o=orbit.map(x=>s.ori[x]);
-  for(let k=0;k<n;k++){
-    const dst=orbit[(k+shift)%n];
-    s.perm[dst]=p[k];
-    s.ori[dst]=(o[k]+shift)%n;
-  }
+function rotateOrbit(s,orb,shift){
+  const n=orb.length;if(n<=1)return;shift=((shift%n)+n)%n;if(!shift)return;
+  const p=orb.map(x=>s.perm[x]),o=orb.map(x=>s.ori[x]);
+  for(let k=0;k<n;k++){const d=orb[(k+shift)%n];s.perm[d]=p[k];s.ori[d]=(o[k]+shift)%n}
 }
-function applyGen(s,i,power=1){
-  const g=model.generators[i],p=((power%g.order)+g.order)%g.order;
-  if(!p)return;
-  for(const a of g.actions)rotateOrbit(s,model.orbits[a.oid],a.shift*p);
+function applyGen(s,i,p=1){const g=model.generators[i];p=((p%g.order)+g.order)%g.order;if(!p)return;for(const a of g.actions)rotateOrbit(s,model.orbits[a.oid],a.shift*p)}
+function parseMove(t){
+  const m=t.trim().match(/^(M\d{2})(?:\^(\d+)|('))?$/);if(!m)throw Error("Invalid move: "+t);
+  const i=Number(m[1].slice(1));if(i<0||i>=GENERATORS)throw Error("Move out of range");
+  return{i,p:m[3]?ORDERS[i]-1:m[2]?Number(m[2])%ORDERS[i]:1}
 }
-function parseMove(token){
-  const m=token.trim().match(/^(M\d{2})(?:\^(\d+)|('))?$/);
-  if(!m)throw new Error("Bad move: "+token);
-  const i=Number(m[1].slice(1));
-  if(i<0||i>=GENERATORS)throw new Error("Move out of range");
-  const order=ORDERS[i];
-  return{i,power:m[3]?order-1:m[2]?Number(m[2])%order:1};
-}
-function formatMove(i,p){
-  const order=ORDERS[i];p=((p%order)+order)%order;
-  if(!p)return"";
-  if(p===1)return NAMES[i];
-  if(p===order-1)return NAMES[i]+"'";
-  return NAMES[i]+"^"+p;
-}
-function applyToken(s,t){const m=parseMove(t);applyGen(s,m.i,m.power)}
-function inverseTokens(ts){return[...ts].reverse().map(t=>{const m=parseMove(t);return formatMove(m.i,-m.power)}).filter(Boolean)}
-function solved(s=state){
-  for(let i=0;i<PIECES;i++)if(s.perm[i]!==i||s.ori[i]!==0)return false;
-  return true;
-}
+function fmt(i,p){const o=ORDERS[i];p=((p%o)+o)%o;if(!p)return"";if(p===1)return NAMES[i];if(p===o-1)return NAMES[i]+"'";return NAMES[i]+"^"+p}
+function applyToken(s,t){const m=parseMove(t);applyGen(s,m.i,m.p)}
+function invert(ts){return[...ts].reverse().map(t=>{const m=parseMove(t);return fmt(m.i,-m.p)}).filter(Boolean)}
+function isSolved(s=state){for(let i=0;i<PIECES;i++)if(s.perm[i]!==i||s.ori[i]!==0)return false;return true}
 function orbitShift(s,oid){
-  const orb=model.orbits[oid],n=orb.length;
-  if(n<=1){const p=orb[0];if(s.perm[p]!==p||s.ori[p]!==0)throw new Error("Fixed piece changed");return 0}
+  const orb=model.orbits[oid],n=orb.length;if(n<=1){const p=orb[0];if(s.perm[p]!==p||s.ori[p]!==0)throw Error("Fixed piece changed");return 0}
   const idx=new Map(orb.map((p,k)=>[p,k]));let found=null;
-  for(let k=0;k<n;k++){
-    const pos=orb[k],piece=s.perm[pos],home=idx.get(piece);
-    if(home===undefined)throw new Error("Piece left legal orbit");
-    const shift=(k-home+n)%n;
-    if(found===null)found=shift;else if(found!==shift)throw new Error("Broken orbit");
-    if(s.ori[pos]%n!==shift)throw new Error("Broken orientation");
-  }
+  for(let k=0;k<n;k++){const pos=orb[k],piece=s.perm[pos],home=idx.get(piece);if(home===undefined)throw Error("Piece left legal orbit");
+    const sh=(k-home+n)%n;if(found===null)found=sh;else if(found!==sh)throw Error("Broken orbit");if(s.ori[pos]%n!==sh)throw Error("Broken orientation")}
   return found||0;
 }
-function decodeExponents(s){
-  const work={perm:s.perm.slice(),ori:Uint8Array.from(s.ori)};
-  const exps=Array(GENERATORS).fill(0);
-  for(let i=0;i<GENERATORS;i++){
-    const e=orbitShift(work,i)%ORDERS[i];
-    exps[i]=e;
-    if(e)applyGen(work,i,-e);
-    if(orbitShift(work,i)!==0)throw new Error("Subgroup stage failed");
-  }
-  if(!solved(work))throw new Error("State is unreachable");
-  return exps;
+function decode(s){
+  const w={perm:s.perm.slice(),ori:Uint8Array.from(s.ori)},exps=Array(GENERATORS).fill(0);
+  for(let i=0;i<GENERATORS;i++){const e=orbitShift(w,i)%ORDERS[i];exps[i]=e;if(e)applyGen(w,i,-e);if(orbitShift(w,i)!==0)throw Error("Subgroup stage failed")}
+  if(!isSolved(w))throw Error("Unreachable state");return exps;
 }
-function discoverSolution(s){
-  const exps=decodeExponents(s),sol=[];
-  for(let i=GENERATORS-1;i>=0;i--){
-    const t=formatMove(i,-exps[i]);if(t)sol.push(t);
-  }
-  const check={perm:s.perm.slice(),ori:Uint8Array.from(s.ori)};
-  sol.forEach(t=>applyToken(check,t));
-  if(!solved(check))throw new Error("Solution verification failed");
-  return sol;
-}
-function updateStatus(prefix=""){
-  setStatus(`${prefix}${prefix?"<br>":""}${solved()?"✅ Solved":"🧩 Scrambled"} • 1,824 pieces • ${state.history.length} moves`,solved()?"ok":"");
+function solutionFor(s){
+  const exps=decode(s),sol=[];
+  for(let i=GENERATORS-1;i>=0;i--){const t=fmt(i,-exps[i]);if(t)sol.push(t)}
+  const c={perm:s.perm.slice(),ori:Uint8Array.from(s.ori)};sol.forEach(t=>applyToken(c,t));if(!isSolved(c))throw Error("Verification failed");return sol;
 }
 
-// ---------- 3D ----------
-const host=document.getElementById("canvasHost");
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x080d19);
-const camera=new THREE.PerspectiveCamera(42,1,.1,100);camera.position.set(8.5,6.5,10.5);
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));host.appendChild(renderer.domElement);
-const controls=new THREE.OrbitControls(camera,renderer.domElement);
-controls.enableDamping=true;controls.minDistance=6;controls.maxDistance=20;controls.rotateSpeed=.75;
-scene.add(new THREE.HemisphereLight(0xffffff,0x18213b,2.2));
-const dl=new THREE.DirectionalLight(0xffffff,2.6);dl.position.set(7,10,8);scene.add(dl);
-
-const geom=new THREE.BoxGeometry(.12,.12,.055);
-const mat=new THREE.MeshStandardMaterial({roughness:.42,metalness:.13,vertexColors:true});
+// ---------- THREE ----------
+if(!window.THREE){$("statusBadge").innerHTML='<span class="bad">The 3D library did not load. Check the internet connection and refresh.</span>';return}
+const host=$("canvasHost"),scene=new THREE.Scene();scene.background=new THREE.Color(0x070b16);
+scene.fog=new THREE.FogExp2(0x070b16,.022);
+const camera=new THREE.PerspectiveCamera(42,1,.1,100);camera.position.set(10.5,5.8,14.2);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));host.appendChild(renderer.domElement);
+const controls=new THREE.OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.075;controls.minDistance=7;controls.maxDistance=27;controls.target.set(0,0,0);
+const geom=new THREE.BoxGeometry(.155,.155,.07);
+const mat=new THREE.MeshBasicMaterial({vertexColors:true});
 const mesh=new THREE.InstancedMesh(geom,mat,PIECES);
 mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+mesh.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(PIECES*3),3);
 scene.add(mesh);
-const dummy=new THREE.Object3D(),color=new THREE.Color();
-const positions=[];
-
+const frameMat=new THREE.MeshBasicMaterial({color:0x293551,wireframe:true,transparent:true,opacity:.42});
+const frame=new THREE.Mesh(new THREE.CylinderGeometry(3.62,3.62,6.25,10,1,true),frameMat);scene.add(frame);
+const capMat=new THREE.MeshBasicMaterial({color:0x18233b,transparent:true,opacity:.62,side:THREE.DoubleSide});
+const capG=new THREE.CircleGeometry(3.42,10);const topCap=new THREE.Mesh(capG,capMat),botCap=new THREE.Mesh(capG,capMat);
+topCap.rotation.x=-Math.PI/2;topCap.position.y=3.12;botCap.rotation.x=Math.PI/2;botCap.position.y=-3.12;scene.add(topCap,botCap);
+const dummy=new THREE.Object3D(),col=new THREE.Color(),positions=[];
 function buildPositions(){
-  const perFace=182;
-  let idx=0;
-  for(let face=0;face<10;face++){
-    const a=face*Math.PI*2/10,r=3.35,t=a+Math.PI/2;
+  let idx=0;const perFace=182;
+  for(let f=0;f<10;f++){
+    const a=f*Math.PI*2/10,t=a+Math.PI/2,r=3.42;
     for(let n=0;n<perFace;n++){
-      const col=n%14,row=Math.floor(n/14);
-      const across=(col-6.5)*.25;
-      const y=-3.0+(row+.5)*(6/13);
-      positions[idx++]={
-        x:Math.cos(a)*r+Math.cos(t)*across,
-        y,
-        z:Math.sin(a)*r+Math.sin(t)*across,
-        ry:-a+Math.PI/2,
-        face
-      };
+      const c=n%14,row=Math.floor(n/14),across=(c-6.5)*.255,y=-2.96+(row+.5)*(5.92/13);
+      positions[idx++]={a,t,r,across,y,face:f,row,col:c};
     }
   }
-  // Four cap/core markers.
-  positions[idx++]={x:0,y:3.2,z:0,ry:0,face:0};
-  positions[idx++]={x:0,y:-3.2,z:0,ry:0,face:5};
-  positions[idx++]={x:.18,y:3.2,z:0,ry:0,face:2};
-  positions[idx++]={x:-.18,y:-3.2,z:0,ry:0,face:7};
+  positions[idx++]={a:0,t:Math.PI/2,r:.18,across:0,y:3.15,face:0,row:0,col:0};
+  positions[idx++]={a:Math.PI,t:Math.PI*1.5,r:.18,across:0,y:-3.15,face:5,row:0,col:0};
+  positions[idx++]={a:Math.PI/2,t:Math.PI,r:.22,across:0,y:3.15,face:2,row:0,col:0};
+  positions[idx++]={a:Math.PI*1.5,t:0,r:.22,across:0,y:-3.15,face:7,row:0,col:0};
 }
-buildPositions();
-
-function syncVisual(){
+buildPositions();$("loaderFill").style.width="65%";$("loadingText").textContent="Placing 1,824 rendered pieces…";
+function shapeOffsets(p,i){
+  let radial=0,yoff=0,twist=0;
+  if(currentShape==="barrel")radial=.34*Math.cos((p.y/3.1)*Math.PI/2);
+  if(currentShape==="crown"){radial=.25*Math.sin(p.face*Math.PI*2/5);yoff=.15*Math.cos(p.face*Math.PI*2/5)}
+  if(currentShape==="wave"){radial=.23*Math.sin(p.y*1.7+p.face*.65);twist=.08*Math.sin(p.y*1.4)}
+  if(exploded)radial+=.8;
+  return{radial,yoff,twist};
+}
+function syncVisual(highlight=-1,phase=1){
   for(let i=0;i<PIECES;i++){
-    const p=positions[i],h=(state.perm[i]*31+state.ori[i]*17+i*7)>>>0;
-    dummy.position.set(p.x,p.y,p.z);
-    dummy.rotation.set(0,p.ry,0);
-    const bump=((h>>>5)%4)*.035;
-    dummy.scale.set(1,1,1+bump);
-    dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);
-    color.setHex(COLORS[(h+p.face)%10]);mesh.setColorAt(i,color);
+    const p=positions[i],off=shapeOffsets(p,i),rr=p.r+off.radial;
+    let x=Math.cos(p.a+off.twist)*rr+Math.cos(p.t+off.twist)*p.across;
+    let z=Math.sin(p.a+off.twist)*rr+Math.sin(p.t+off.twist)*p.across;
+    let y=p.y+off.yoff;
+    if(highlight>=0){
+      const g=model.generators[highlight];
+      const affected=g.actions.some(a=>model.orbits[a.oid].includes(i));
+      if(affected){const wobble=Math.sin(phase*Math.PI)*.18;x+=Math.cos(p.a)*wobble;z+=Math.sin(p.a)*wobble}
+    }
+    dummy.position.set(x,y,z);dummy.rotation.set(0,-p.a+Math.PI/2-off.twist,0);
+    const h=(state.perm[i]*31+state.ori[i]*17+i*7)>>>0;
+    const depth=1+((h>>>5)%3)*.12;dummy.scale.set(1,1,depth);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);
+    col.setHex(PALETTE[(h+p.face)%10]);if(glow)col.offsetHSL(0,.12,.12);mesh.setColorAt(i,col);
   }
-  mesh.instanceMatrix.needsUpdate=true;
-  if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;
+  mesh.instanceMatrix.needsUpdate=true;mesh.instanceColor.needsUpdate=true;
 }
 syncVisual();
 
-function resize(){
-  const w=host.clientWidth,h=host.clientHeight;
-  renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+function applyQuality(){
+  const levels=[
+    {name:"High",ratio:1.6,fog:.022},
+    {name:"Medium",ratio:1.15,fog:.018},
+    {name:"Battery",ratio:.8,fog:.012}
+  ];
+  const q=levels[qualityLevel];
+  renderer.setPixelRatio(Math.min(devicePixelRatio,q.ratio));
+  scene.fog.density=q.fog;
+  $("qualityBtn").textContent="Quality: "+q.name;
+  resize();
 }
-addEventListener("resize",resize);resize();
-(function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera)})();
+function updateSessionClock(){
+  const sec=Math.floor((Date.now()-sessionStart)/1000),m=Math.floor(sec/60),s=String(sec%60).padStart(2,"0");
+  $("timeMetric").textContent=m+":"+s;
+}
 
-// ---------- interaction ----------
-async function animateMove(token,record=true){
-  if(state.busy)return;
-  const m=parseMove(token);
-  applyGen(state,m.i,m.power);
-  if(record)state.history.push(token);
-  syncVisual();updateStatus();
-}
-async function scramble(){
-  if(state.busy)return;state.busy=true;
-  reset(false);
-  const seq=[];let last=-1;
-  for(let k=0;k<80;k++){
-    let i;do i=Math.floor(Math.random()*GENERATORS);while(i===last);
-    const p=1+Math.floor(Math.random()*(ORDERS[i]-1));
-    const t=formatMove(i,p);applyGen(state,i,p);seq.push(t);last=i;
-    if(k%8===0){syncVisual();await sleep(20)}
+function resize(){const w=host.clientWidth,h=host.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+addEventListener("resize",resize);resize();
+(function loop(){requestAnimationFrame(loop);controls.update();renderer.render(scene,camera)})();
+
+async function animateMove(t,record=true){
+  const m=parseMove(t);
+  let duration=Number($("speed").value);
+  if($("reducedToggle")?.checked)duration=0;
+  while(paused)await sleep(60);
+  if(duration>0){
+    const start=performance.now();
+    while(true){const q=Math.min(1,(performance.now()-start)/duration);syncVisual(m.i,q);renderer.render(scene,camera);if(q>=1)break;await new Promise(requestAnimationFrame)}
   }
-  state.history=seq;document.getElementById("sequence").value=seq.join(" ");
-  syncVisual();updateStatus("Scramble complete");state.busy=false;
+  applyGen(state,m.i,m.p);if(record){state.history.push(t);state.redo=[]}
+  syncVisual();setStatus();tinyBeep(360+m.i*4);autoSave();
+}
+async function runTokens(ts,record=true){
+  if(state.busy)return;state.busy=true;toggleBusy(true);
+  try{for(const t of ts)await animateMove(t,record);setStatus("Sequence complete","ok")}
+  catch(e){setStatus(e.message,"bad")}finally{state.busy=false;toggleBusy(false)}
+}
+function toggleBusy(b){document.querySelectorAll("button").forEach(x=>{if(!["cameraBtn","explodeBtn","labelsBtn"].includes(x.id))x.disabled=b})}
+async function scramble(){
+  if(state.busy)return;resetState(false);state.busy=true;toggleBusy(true);
+  const len=Math.max(1,Math.min(500,Number($("scrambleLength").value)||80)),seq=[];let last=-1;
+  try{
+    for(let k=0;k<len;k++){let i;do i=Math.floor(Math.random()*GENERATORS);while(i===last);const p=1+Math.floor(Math.random()*(ORDERS[i]-1));const t=fmt(i,p);await animateMove(t,false);seq.push(t);last=i}
+    state.history=seq;state.redo=[];guideSolution=[];guideIndex=0;$("sequence").value=seq.join(" ");setStatus("Scramble complete","ok");
+  }finally{state.busy=false;toggleBusy(false)}
 }
 async function solveAI(){
-  if(state.busy)return;state.busy=true;
+  if(state.busy)return;state.busy=true;toggleBusy(true);
   try{
-    setStatus("AI is examining all 1,824 pieces…");
-    await sleep(100);
-    const solution=discoverSolution(state);
-    state.history=[];
-    document.getElementById("sequence").value=solution.join(" ");
-    for(let k=0;k<solution.length;k++){
-      applyToken(state,solution[k]);
-      syncVisual();
-      setStatus(`Solving… ${k+1}/${solution.length}`);
-      await sleep(75);
-    }
-    updateStatus(`Solved from the state itself in ${solution.length} moves`);
-  }catch(e){setStatus("Could not solve: "+e.message,"bad")}
-  state.busy=false;
+    setStatus("Examining all 1,824 pieces…","busy");await sleep(90);
+    const sol=solutionFor(state);$("sequence").value=sol.join(" ");state.history=[];state.redo=[];
+    if($("solverMode").value==="instant"){sol.forEach(t=>applyToken(state,t));syncVisual()}
+    else for(let k=0;k<sol.length;k++){await animateMove(sol[k],false);setStatus(`Solving ${k+1}/${sol.length}`,"busy")}
+    setStatus(`Solved from unknown state in ${sol.length} moves`,"ok");toast("Solution verified");
+  }catch(e){setStatus("Solver error: "+e.message,"bad")}
+  finally{state.busy=false;toggleBusy(false)}
 }
-function reset(show=true){
-  state.perm=Array.from({length:PIECES},(_,i)=>i);
-  state.ori=new Uint8Array(PIECES);state.history=[];
-  syncVisual();if(show)updateStatus("Reset");
+function resetState(show=true){state.perm=Array.from({length:PIECES},(_,i)=>i);state.ori=new Uint8Array(PIECES);state.history=[];state.redo=[];guideSolution=[];guideIndex=0;syncVisual();if(show)setStatus("Reset","ok")}
+async function undo(){
+  if(state.busy||!state.history.length)return;const t=state.history.pop();state.redo.push(t);await runTokens(invert([t]),false);setStatus("Undid "+t)
 }
-async function runTokens(tokens){
-  if(state.busy)return;state.busy=true;
-  try{
-    for(const t of tokens){applyToken(state,t);state.history.push(t);syncVisual();await sleep(60)}
-    updateStatus("Sequence complete");
-  }catch(e){setStatus(e.message,"bad")}
-  state.busy=false;
+async function redo(){
+  if(state.busy||!state.redo.length)return;const t=state.redo.pop();await animateMove(t,false);state.history.push(t);setStatus("Redid "+t)
 }
-function save(){
-  const payload={version:1,perm:state.perm,ori:Array.from(state.ori)};
-  localStorage.setItem("apex50-mobile-save",JSON.stringify(payload));
-  updateStatus("Saved on this device");
+function saveSlot(){localStorage.setItem("apex50-deluxe",JSON.stringify({v:2,perm:state.perm,ori:Array.from(state.ori),shape:currentShape}));toast("Saved on this device")}
+function loadSlot(){
+  try{const x=JSON.parse(localStorage.getItem("apex50-deluxe")||"null");if(!x||x.v!==2||x.perm.length!==PIECES)throw Error("No valid save found");
+    state.perm=x.perm.slice();state.ori=Uint8Array.from(x.ori);decode(state);state.history=[];state.redo=[];currentShape=x.shape||"prism";$("shapeMode").value=currentShape;syncVisual();setStatus("Loaded","ok")}
+  catch(e){setStatus(e.message,"bad")}
 }
-function load(){
-  try{
-    const raw=localStorage.getItem("apex50-mobile-save");if(!raw)throw new Error("No saved game yet");
-    const x=JSON.parse(raw);
-    if(x.version!==1||x.perm.length!==PIECES||x.ori.length!==PIECES)throw new Error("Save is damaged");
-    state.perm=x.perm.slice();state.ori=Uint8Array.from(x.ori);state.history=[];
-    decodeExponents(state);syncVisual();updateStatus("Loaded");
-  }catch(e){setStatus(e.message,"bad")}
+function exportState(){
+  const blob=new Blob([JSON.stringify({v:2,perm:state.perm,ori:Array.from(state.ori),shape:currentShape},null,2)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="apex50-save.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),800)
+}
+function importState(){
+  const inp=document.createElement("input");inp.type="file";inp.accept=".json,application/json";inp.onchange=async()=>{
+    try{const x=JSON.parse(await inp.files[0].text());if(x.v!==2||x.perm.length!==PIECES)throw Error("Invalid file");state.perm=x.perm.slice();state.ori=Uint8Array.from(x.ori);decode(state);state.history=[];state.redo=[];currentShape=x.shape||"prism";$("shapeMode").value=currentShape;syncVisual();setStatus("Imported","ok")}
+    catch(e){setStatus("Import failed: "+e.message,"bad")}
+  };inp.click()
 }
 async function selfTest(){
-  if(state.busy)return;state.busy=true;
-  const backup={perm:state.perm.slice(),ori:Uint8Array.from(state.ori),history:state.history.slice()};
+  if(state.busy)return;const backup={perm:state.perm.slice(),ori:Uint8Array.from(state.ori),h:state.history.slice(),r:state.redo.slice()};
+  state.busy=true;toggleBusy(true);
   try{
-    reset(false);
-    for(let i=0;i<GENERATORS;i++){
-      applyGen(state,i,1);applyGen(state,i,-1);
-      if(!solved())throw new Error("Inverse failed at "+NAMES[i]);
-    }
-    for(let k=0;k<150;k++){
-      const i=(k*17+11)%GENERATORS,p=1+((k*7)%(ORDERS[i]-1));applyGen(state,i,p);
-    }
-    state.history=[];
-    const sol=discoverSolution(state);sol.forEach(t=>applyToken(state,t));
-    if(!solved())throw new Error("Unknown-state solve failed");
-    setStatus(`✅ Self-test passed. History-free solution verified.`,"ok");
-  }catch(e){setStatus("❌ "+e.message,"bad")}
-  state.perm=backup.perm;state.ori=backup.ori;state.history=backup.history;syncVisual();
-  state.busy=false;
+    resetState(false);
+    for(let i=0;i<GENERATORS;i++){applyGen(state,i,1);applyGen(state,i,-1);if(!isSolved())throw Error("Inverse failed: "+NAMES[i])}
+    for(let k=0;k<240;k++){const i=(k*17+11)%GENERATORS,p=1+((k*7)%(ORDERS[i]-1));applyGen(state,i,p)}
+    state.history=[];const sol=solutionFor(state);sol.forEach(t=>applyToken(state,t));if(!isSolved())throw Error("Unknown-state solve failed");
+    toast("All tests passed");setStatus("Self-test passed","ok")
+  }catch(e){setStatus("Self-test failed: "+e.message,"bad")}
+  finally{state.perm=backup.perm;state.ori=backup.ori;state.history=backup.h;state.redo=backup.r;syncVisual();state.busy=false;toggleBusy(false)}
 }
 
-const moveWrap=document.getElementById("moves");
-for(let i=0;i<GENERATORS;i++){
-  const b=document.createElement("button");b.textContent=NAMES[i];
-  b.onclick=()=>animateMove(NAMES[i]);moveWrap.appendChild(b);
+function stageNameForMove(token){
+  const i=parseMove(token).i;
+  if(i<20)return"Stage 2 · Signature orbits";
+  if(i<40)return"Stage 3 · Middle subgroup";
+  return"Stage 4 · Outer subgroup";
 }
-document.getElementById("scrambleBtn").onclick=scramble;
-document.getElementById("solveBtn").onclick=solveAI;
-document.getElementById("checkBtn").onclick=()=>updateStatus(solved()?"Confirmed solved":"Confirmed not solved");
-document.getElementById("resetBtn").onclick=()=>reset(true);
-document.getElementById("runBtn").onclick=()=>runTokens(document.getElementById("sequence").value.trim().split(/\s+/).filter(Boolean));
-document.getElementById("inverseBtn").onclick=()=>{
-  try{runTokens(inverseTokens(document.getElementById("sequence").value.trim().split(/\s+/).filter(Boolean)))}
-  catch(e){setStatus(e.message,"bad")}
+function createGuide(){
+  try{
+    guideSolution=solutionFor(state);guideIndex=0;
+    if(!guideSolution.length){
+      $("guidedSteps").innerHTML='<span class="ok">The puzzle is already solved.</span>';
+      return;
+    }
+    let out="";
+    guideSolution.forEach((t,k)=>{
+      const m=parseMove(t);
+      out+=`<div class="guideStep" id="guide-${k}">
+        <span class="stagePill">${stageNameForMove(t)}</span>
+        <b>Step ${k+1}: ${t}</b>
+        <div>Turn <code>${NAMES[m.i]}</code> ${m.p===1?"once":m.p+" times"} to cancel its detected orbit offset.</div>
+        <div class="alg">${t}</div>
+      </div>`;
+    });
+    $("guidedSteps").innerHTML=out;
+    $("sequence").value=guideSolution.join(" ");
+    toast("Guided solution created");
+  }catch(e){
+    $("guidedSteps").innerHTML=`<span class="bad">Guide error: ${e.message}</span>`;
+  }
+}
+async function doNextGuideStep(){
+  if(state.busy)return;
+  if(!guideSolution.length)createGuide();
+  if(guideIndex>=guideSolution.length){
+    toast("All guide steps are complete");
+    return;
+  }
+  const t=guideSolution[guideIndex];
+  await runTokens([t],false);
+  const row=document.getElementById("guide-"+guideIndex);
+  if(row){row.style.opacity=".45";row.querySelector("b").textContent+=" ✓"}
+  guideIndex++;
+  $("solveProgress").style.width=Math.round(guideIndex/guideSolution.length*100)+"%";
+  if(guideIndex>=guideSolution.length)setStatus("Guided solve complete","ok");
+}
+async function runAllGuideSteps(){
+  if(!guideSolution.length)createGuide();
+  while(guideIndex<guideSolution.length)await doNextGuideStep();
+}
+
+function renderMoves(){
+  const wrap=$("moves");wrap.innerHTML="";const start=movePage*30;
+  $("pageLabel").textContent=`${start+1}–${start+30}`;
+  const filter=($("moveFilter")?.value||"").trim().toUpperCase();
+  for(let i=start;i<start+30;i++){
+    if(filter && !NAMES[i].includes(filter))continue;
+    const b=document.createElement("button");b.textContent=NAMES[i]+(primeMode?"′":"");b.onclick=()=>runTokens([primeMode?NAMES[i]+"'":NAMES[i]]);wrap.appendChild(b)
+  }
+}
+renderMoves();
+PALETTE.forEach(c=>{const d=document.createElement("div");d.className="swatch";d.style.background="#"+c.toString(16).padStart(6,"0");$("legend").appendChild(d)});
+
+$("guideBtn").onclick=createGuide;$("nextGuideBtn").onclick=doNextGuideStep;$("allGuideBtn").onclick=runAllGuideSteps;
+$("scrambleBtn").onclick=scramble;$("solveBtn").onclick=solveAI;$("checkBtn").onclick=()=>setStatus(isSolved()?"Confirmed solved":"Confirmed scrambled",isSolved()?"ok":"");
+$("resetBtn").onclick=()=>resetState(true);$("undoBtn").onclick=undo;$("redoBtn").onclick=redo;
+$("movePrev").onclick=()=>{movePage=0;renderMoves()};$("moveNext").onclick=()=>{movePage=1;renderMoves()};
+$("primeToggle").onclick=()=>{primeMode=!primeMode;$("primeToggle").textContent="Prime: "+(primeMode?"on":"off");renderMoves()};
+$("shapeMode").onchange=e=>{currentShape=e.target.value;syncVisual();toast("Shape state changed")};
+$("runBtn").onclick=()=>runTokens($("sequence").value.trim().split(/\s+/).filter(Boolean));
+$("inverseBtn").onclick=()=>{try{runTokens(invert($("sequence").value.trim().split(/\s+/).filter(Boolean)))}catch(e){setStatus(e.message,"bad")}};
+$("copyBtn").onclick=async()=>{try{await navigator.clipboard.writeText($("sequence").value);toast("Sequence copied")}catch{toast("Copy unavailable")}};
+$("saveBtn").onclick=saveSlot;$("loadBtn").onclick=loadSlot;$("exportBtn").onclick=exportState;$("importBtn").onclick=importState;$("testBtn").onclick=selfTest;
+$("cameraBtn").onclick=()=>{camera.position.set(10.5,5.8,14.2);controls.target.set(0,0,0);controls.update()};
+$("explodeBtn").onclick=()=>{exploded=!exploded;$("explodeBtn").textContent=exploded?"Assemble":"Explode";syncVisual()};
+$("labelsBtn").onclick=()=>{glow=!glow;$("labelsBtn").textContent=glow?"Normal":"Glow";syncVisual()};
+
+document.querySelectorAll(".algInsert").forEach(b=>b.onclick=()=>{
+  const existing=$("sequence").value.trim();
+  $("sequence").value=(existing?existing+" ":"")+b.dataset.alg;
+  toast("Algorithm inserted");
+});
+$("moveFilter").oninput=renderMoves;
+$("paletteMode").onchange=e=>{
+  activePalette=e.target.value;PALETTE=PALETTES[activePalette].slice();
+  $("legend").innerHTML="";
+  PALETTE.forEach(c=>{const d=document.createElement("div");d.className="swatch";d.style.background="#"+c.toString(16).padStart(6,"0");$("legend").appendChild(d)});
+  syncVisual();toast("Palette changed");
 };
-document.getElementById("saveBtn").onclick=save;
-document.getElementById("loadBtn").onclick=load;
-document.getElementById("testBtn").onclick=selfTest;
+$("qualityBtn").onclick=()=>{qualityLevel=(qualityLevel+1)%3;applyQuality()};
+$("pauseBtn").onclick=()=>{paused=!paused;$("pauseBtn").textContent=paused?"Resume":"Pause";toast(paused?"Animations paused":"Animations resumed")};
+document.addEventListener("keydown",e=>{
+  if(["INPUT","TEXTAREA","SELECT"].includes(document.activeElement.tagName))return;
+  const k=e.key.toLowerCase();
+  if(k==="s")scramble();
+  else if(k==="a")solveAI();
+  else if(k==="r")resetState(true);
+  else if(k==="z")undo();
+  else if(k==="y")redo();
+  else if(k===" "){e.preventDefault();$("pauseBtn").click()}
+});
+window.addEventListener("beforeunload",autoSave);
+try{
+  const a=JSON.parse(localStorage.getItem("apex50-autosave")||"null");
+  if(a&&a.v===2&&a.perm?.length===PIECES){
+    state.perm=a.perm.slice();state.ori=Uint8Array.from(a.ori);decode(state);currentShape=a.shape||"prism";$("shapeMode").value=currentShape;syncVisual();setStatus("Autosave restored","ok");
+  }
+}catch{}
+sessionTimer=setInterval(updateSessionClock,1000);
+applyQuality();
+updateSessionClock();
+setTimeout(()=>{$("loaderFill").style.width="100%";$("loadingText").textContent="Ready";setTimeout(()=>$("loadingScreen").classList.add("hidden"),280)},150);
 
-updateStatus("Ready");
+setStatus("Ready","ok");
 })();
 </script>
 </body>
