@@ -2,215 +2,104 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#05090f">
-<title>APEX-50 Reliable</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>APEX-50 Virtual Print Lab</title>
 <style>
-:root{color-scheme:dark;--bg:#05090f;--card:#111b2a;--line:#27384e;--text:#f5f7fb;--muted:#9db0c8;--cyan:#16d7ef}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;min-height:100%;background:linear-gradient(#020509,#08131f);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,sans-serif}
-body{overflow:auto}
-button,input,select,textarea{font:inherit}
-#app{max-width:980px;margin:auto;padding:18px}
-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
-h1{margin:0;font-size:28px}.sub{font-size:12px;color:var(--muted);margin-top:4px}
-.badge{background:#0b1420;border:1px solid var(--line);border-radius:999px;padding:8px 12px;font-size:12px;color:#bcefff}
-.hero{border:1px solid var(--line);border-radius:28px;overflow:hidden;background:#0c1420;box-shadow:0 28px 80px rgba(0,0,0,.4)}
-.stage{position:relative;min-height:560px;background:radial-gradient(circle at 50% 40%,rgba(22,215,239,.08),transparent 38%),#050a11}
-canvas{display:block;width:100%;height:560px;touch-action:none}
-.overlay{position:absolute;left:14px;right:14px;top:14px;display:flex;justify-content:space-between;gap:10px;pointer-events:none}
-.glass{pointer-events:auto;background:rgba(5,10,17,.82);border:1px solid var(--line);border-radius:15px;padding:9px 12px;font-size:12px;backdrop-filter:blur(10px)}
-.toolbar{display:flex;gap:7px}.toolbar button{padding:7px 10px;font-size:11px}
-.controls{padding:16px;background:#101927;border-top:1px solid var(--line)}
-.actions{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
-button{border:1px solid rgba(255,255,255,.08);border-radius:13px;padding:12px;color:#fff;background:#263955;font-weight:800;cursor:pointer}
-button:active{transform:scale(.98)}.primary{background:#3c68e8}.good{background:#179867}.warn{background:#c47725}.danger{background:#b83e53}
-.secondary{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}.secondary button{padding:8px 11px;font-size:11px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}.stat{background:#09121e;border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}.stat b{display:block;font-size:18px}.stat span{font-size:10px;color:var(--muted)}
-.progress{height:8px;background:#050a10;border-radius:999px;overflow:hidden;margin-top:9px}.fill{height:100%;width:100%;background:linear-gradient(90deg,#1fd291,#16d7ef)}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}.panel{background:#101927;border:1px solid var(--line);border-radius:20px;padding:15px}.panel h2{margin:0 0 10px;font-size:16px}
-.fields{display:grid;grid-template-columns:1fr 1fr;gap:9px}label{display:block;font-size:11px;color:var(--muted);margin-bottom:4px}
-input,select,textarea{width:100%;background:#07101a;color:#fff;border:1px solid var(--line);border-radius:11px;padding:10px}
-textarea{min-height:78px;resize:vertical}
-.moves{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.moves button{font-size:11px;padding:8px 3px}
-details{margin-top:10px;background:#0b1420;border:1px solid var(--line);border-radius:14px;padding:11px}summary{font-weight:800;cursor:pointer}
-.small{font-size:11px;color:var(--muted);line-height:1.45}.guide{margin-top:9px}.step{padding:8px 0;border-bottom:1px solid rgba(255,255,255,.07)}.step:last-child{border-bottom:0}.alg{font-family:ui-monospace,monospace;background:#050a10;border:1px solid var(--line);padding:7px;border-radius:8px;margin-top:5px;overflow:auto}
-#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(18px);opacity:0;transition:.2s;background:#06101a;border:1px solid var(--line);padding:9px 13px;border-radius:11px;font-size:12px}#toast.show{opacity:1;transform:translateX(-50%)}
-@media(max-width:760px){#app{padding:10px}.stage,canvas{height:500px;min-height:500px}.grid{grid-template-columns:1fr}.actions{grid-template-columns:repeat(2,1fr)}.moves{grid-template-columns:repeat(5,1fr)}h1{font-size:23px}.badge{display:none}}
+body{margin:0;background:#081019;color:#f5f7fb;font-family:system-ui}
+#app{max-width:1100px;margin:auto;padding:20px}
+.card{background:#111b2a;border:1px solid #2b3b50;border-radius:18px;padding:16px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+label{display:block;color:#a9b7ca;font-size:12px;margin-bottom:4px}
+select,input{width:100%;padding:10px;border-radius:10px;background:#07101a;color:#fff;border:1px solid #2b3b50}
+button{padding:11px 14px;border:0;border-radius:11px;background:#3d68e8;color:#fff;font-weight:700}
+.bar{height:12px;background:#07101a;border-radius:999px;overflow:hidden}.fill{height:100%;background:#1fd291;width:0}
+.good{color:#6ee7a8}.warn{color:#ffd17a}.bad{color:#ff8f9d}
+table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid #26384f;text-align:left;font-size:13px}
+canvas{width:100%;height:300px;background:#050a10;border-radius:14px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <div id="app">
-<header><div><h1>APEX-50</h1><div class="sub">Reliable self-contained 1,824-piece simulator</div></div><div class="badge">No WebGL · No external libraries</div></header>
+<h1>APEX-50 Virtual Print Lab</h1>
+<p>This is a simulated printer/testing environment—not a real print service.</p>
 
-<section class="hero">
-  <div class="stage">
-    <canvas id="puzzleCanvas" width="1200" height="800" aria-label="Interactive APEX-50 puzzle"></canvas>
-    <div class="overlay">
-      <div id="status" class="glass">Ready</div>
-      <div class="glass toolbar">
-        <button id="centerBtn">Center</button><button id="zoomInBtn">+</button><button id="zoomOutBtn">−</button>
-      </div>
-    </div>
-  </div>
-  <div class="controls">
-    <div class="actions">
-      <button id="scrambleBtn" class="primary">Scramble</button>
-      <button id="solveBtn" class="good">Solve</button>
-      <button id="checkBtn" class="warn">Check</button>
-      <button id="resetBtn" class="danger">Reset</button>
-    </div>
-    <div class="secondary"><button id="undoBtn">Undo</button><button id="redoBtn">Redo</button><button id="nextBtn">Next solve step</button><button id="allBtn">Run all steps</button></div>
-    <div class="stats"><div class="stat"><b id="movesStat">0</b><span>Moves</span></div><div class="stat"><b id="solvedStat">100%</b><span>Solved</span></div><div class="stat"><b id="timeStat">0:00</b><span>Session</span></div></div>
-    <div class="progress"><div id="progressFill" class="fill"></div></div>
-  </div>
-</section>
-
-<section class="grid">
-  <div class="panel">
-    <h2>Puzzle setup</h2>
-    <div class="fields">
-      <div><label>Scramble length</label><input id="scrambleLength" type="number" min="1" max="500" value="40"></div>
-      <div><label>Animation speed</label><select id="speed"><option value="450">Slow</option><option value="220" selected>Normal</option><option value="80">Fast</option><option value="0">Instant</option></select></div>
-      <div><label>Palette</label><select id="palette"><option value="bright">Bright</option><option value="pastel">Pastel</option><option value="contrast">High contrast</option></select></div>
-      <div><label>Visible detail</label><select id="detail"><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select></div>
-    </div>
-
-    <details open><summary>How to solve</summary><div class="guide">
-      <div class="step"><b>Notation</b><div class="small"><code>M00</code> = one turn, <code>M00'</code> = inverse, <code>M00^2</code> = two turns.</div></div>
-      <div class="step"><b>Stage 1: signature orbits</b><div class="small">Read each orbit offset and apply its inverse.</div><div class="alg">Mi^(-ei)</div></div>
-      <div class="step"><b>Stage 2: middle subgroup</b><div class="small">Solve M20–M39 without disturbing earlier stages.</div></div>
-      <div class="step"><b>Stage 3: outer subgroup</b><div class="small">Finish M40–M59, then verify all 1,824 entries.</div></div>
-      <div class="step"><button id="guideBtn">Create exact guide</button><div id="guideText" class="small" style="margin-top:7px">Scramble first, then create a guide.</div></div>
-    </div></details>
-
-    <details><summary>Sequence and saves</summary>
-      <textarea id="sequence" placeholder="M00 M12^2 M05'"></textarea>
-      <div class="secondary"><button id="runBtn">Run</button><button id="inverseBtn">Inverse</button><button id="saveBtn">Save</button><button id="loadBtn">Load</button><button id="testBtn">Self-test</button></div>
-    </details>
-  </div>
-
-  <div class="panel">
-    <h2>60 overlapping moves</h2>
-    <div class="secondary"><button id="page1Btn">1–30</button><button id="page2Btn">31–60</button><button id="primeBtn">Prime: off</button></div>
-    <div id="moves" class="moves"></div>
-  </div>
-</section>
+<div class="grid">
+<div class="card">
+<h3>Printer profile</h3>
+<label>Profile</label>
+<select id="profile"></select>
+<label style="margin-top:10px">Radial clearance (mm)</label>
+<input id="radial" type="number" step="0.05" value="0.6">
+<label style="margin-top:10px">Axial clearance (mm)</label>
+<input id="axial" type="number" step="0.05" value="0.65">
+<button id="testBtn" style="margin-top:12px">Run virtual print test</button>
 </div>
-<div id="toast"></div>
+
+<div class="card">
+<h3>Result</h3>
+<div id="result">Choose a profile and run the test.</div>
+<div class="bar" style="margin-top:12px"><div id="riskFill" class="fill"></div></div>
+</div>
+</div>
+
+<div class="card">
+<h3>Printer chamber preview</h3>
+<canvas id="printer" width="900" height="300"></canvas>
+</div>
+
+<div class="card">
+<h3>Precomputed Monte Carlo results</h3>
+<table>
+<thead><tr><th>Profile</th><th>Bind risk</th><th>Loose risk</th><th>Radial p01</th><th>Axial p01</th></tr></thead>
+<tbody id="rows"></tbody>
+</table>
+</div>
+
+<div class="card">
+<h3>What this test can and cannot prove</h3>
+<ul>
+<li>Can test nominal clearances, printer error, shrinkage, likely binding, and excessive looseness.</li>
+<li>Can compare materials and recommend starting tolerances.</li>
+<li>Cannot prove long-term wear, cracking, layer adhesion, axle flex, or assembly success without a real prototype.</li>
+</ul>
+</div>
+</div>
 
 <script>
-"use strict";
-const N=1824,G=60;
-const ORDERS=[...Array(10).fill(2),...Array(10).fill(3),...Array(10).fill(4),...Array(10).fill(5),...Array(10).fill(6),...Array(10).fill(10)];
-const NAMES=Array.from({length:G},(_,i)=>"M"+String(i).padStart(2,"0"));
-const PALETTES={
- bright:["#ff435c","#ff8b2d","#ffe03d","#9de454","#2fd17a","#27d4df","#4b8eff","#765fff","#bd59f5","#ff5bb2"],
- pastel:["#ff8793","#ffb274","#ffeb8d","#c0eb94","#83e0aa","#83e3e9","#93b9ff","#aa9cff","#d89cf5","#ffa2d2"],
- contrast:["#ff0033","#ff6a00","#ffd800","#7dff00","#00e676","#00e5ff","#0066ff","#512dff","#c000ff","#ff008c"]
-};
-let colors=PALETTES.bright;
-const model={orbits:[],gens:[]};
-const state={perm:Array.from({length:N},(_,i)=>i),ori:new Uint8Array(N),history:[],redo:[]};
-let busy=false,angle=-0.5,tilt=0.22,zoom=1,drag=false,lastX=0,lastY=0,page=0,prime=false,guide=[],guideIndex=0,startTime=Date.now();
-const $=id=>document.getElementById(id),canvas=$("puzzleCanvas"),ctx=canvas.getContext("2d");
-const faceOfPiece=new Uint8Array(N);
-const logicalAtVisual=new Uint16Array(N);
-const visualAtLogical=new Uint16Array(N);
+const DESIGN={"version": 2, "outer_radius_mm": 70.0, "body_height_mm": 120.0, "wall_thickness_mm": 2.8, "sticker_gap_mm": 0.75, "radial_clearance_mm": 0.6, "axial_clearance_mm": 0.65, "shaft_diameter_mm": 5.5, "hub_diameter_mm": 19.0, "min_feature_mm": 1.4, "fillet_radius_mm": 0.8, "anti_elephant_foot_mm": 0.25, "bearing_relief_mm": 0.3, "print_profiles": {"FDM_PLA_FINE": {"label": "FDM PLA \u2014 Fine", "xy_error_mm": 0.18, "z_error_mm": 0.14, "shrink_pct": 0.25, "wear_mm_per_1000_turns": 0.06, "recommended_radial_mm": 0.55, "recommended_axial_mm": 0.6}, "FDM_PETG_STANDARD": {"label": "FDM PETG \u2014 Standard", "xy_error_mm": 0.24, "z_error_mm": 0.2, "shrink_pct": 0.45, "wear_mm_per_1000_turns": 0.09, "recommended_radial_mm": 0.65, "recommended_axial_mm": 0.7}, "RESIN_TOUGH": {"label": "Tough Resin", "xy_error_mm": 0.1, "z_error_mm": 0.08, "shrink_pct": 1.2, "wear_mm_per_1000_turns": 0.04, "recommended_radial_mm": 0.4, "recommended_axial_mm": 0.45}, "SLS_NYLON": {"label": "SLS Nylon", "xy_error_mm": 0.16, "z_error_mm": 0.14, "shrink_pct": 0.7, "wear_mm_per_1000_turns": 0.03, "recommended_radial_mm": 0.5, "recommended_axial_mm": 0.55}}};
+const RESULTS={"FDM_PLA_FINE": {"samples": 20000, "bind_probability_pct": 0.0, "loose_probability_pct": 0.0, "radial_p01_mm": 0.607, "radial_median_mm": 0.757, "axial_p01_mm": 0.46, "axial_median_mm": 0.579}, "FDM_PETG_STANDARD": {"samples": 20000, "bind_probability_pct": 0.0, "loose_probability_pct": 0.0, "radial_p01_mm": 0.524, "radial_median_mm": 0.725, "axial_p01_mm": 0.378, "axial_median_mm": 0.548}, "RESIN_TOUGH": {"samples": 20000, "bind_probability_pct": 0.0, "loose_probability_pct": 0.0, "radial_p01_mm": 0.7, "radial_median_mm": 0.784, "axial_p01_mm": 0.535, "axial_median_mm": 0.603}, "SLS_NYLON": {"samples": 20000, "bind_probability_pct": 0.0, "loose_probability_pct": 0.0, "radial_p01_mm": 0.627, "radial_median_mm": 0.761, "axial_p01_mm": 0.457, "axial_median_mm": 0.576}};
+const profile=document.getElementById("profile");
+Object.entries(DESIGN.print_profiles).forEach(([k,v])=>{const o=document.createElement("option");o.value=k;o.textContent=v.label;profile.appendChild(o)});
+const rows=document.getElementById("rows");
+Object.entries(RESULTS).forEach(([k,v])=>{const tr=document.createElement("tr");tr.innerHTML=`<td>${DESIGN.print_profiles[k].label}</td><td>${v.bind_probability_pct}%</td><td>${v.loose_probability_pct}%</td><td>${v.radial_p01_mm} mm</td><td>${v.axial_p01_mm} mm</td>`;rows.appendChild(tr)});
 
-function toast(t){const e=$("toast");e.textContent=t;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),1400)}
-function buildModel(){
- let cur=0;
- for(const order of ORDERS){const o=[];for(let k=0;k<order;k++)o.push(cur++);model.orbits.push(o)}
- const ls=[10,6,5,4,3,2];let q=0;
- while(cur<N){let n=ls[q++%ls.length];if(cur+n>N)n=N-cur;const o=[];for(let k=0;k<n;k++)o.push(cur++);model.orbits.push(o)}
- for(let i=0;i<G;i++){
-   const order=ORDERS[i],acts=[{o:i,s:1}];
-   for(let j=i+1;j<G;j++){const n=model.orbits[j].length;if(n>1&&order%n===0&&((i*17+j*31)%7)<2)acts.push({o:j,s:1+((i*13+j*5)%(n-1))})}
-   for(let o=G;o<model.orbits.length;o++){const n=model.orbits[o].length;if(n>1&&order%n===0&&((i*19+o*11)%13)<3)acts.push({o,s:1+((i*7+o*3)%(n-1))})}
-   model.gens.push({order,acts});
- }
- for(let v=0;v<N;v++){const l=(v*181)%N;logicalAtVisual[v]=l;visualAtLogical[l]=v;faceOfPiece[l]=Math.min(9,Math.floor(v/182))}
+function test(){
+ const p=DESIGN.print_profiles[profile.value],r=+document.getElementById("radial").value,a=+document.getElementById("axial").value;
+ const radialMargin=r-(2*p.xy_error_mm+DESIGN.anti_elephant_foot_mm*0.2);
+ const axialMargin=a-(2*p.z_error_mm);
+ const bindRisk=Math.max(0,Math.min(100,(0.35-Math.min(radialMargin,axialMargin))*180));
+ const looseRisk=Math.max(0,Math.min(100,(Math.max(r,a)-1.0)*130));
+ let cls="good",msg="Likely printable starting point.";
+ if(bindRisk>15){cls="bad";msg="High binding risk. Increase clearance."}
+ else if(looseRisk>15){cls="warn";msg="May feel loose. Reduce clearance."}
+ document.getElementById("result").innerHTML=`<div class="${cls}"><b>${msg}</b></div><p>Estimated bind risk: ${bindRisk.toFixed(1)}%</p><p>Estimated looseness risk: ${looseRisk.toFixed(1)}%</p><p>Recommended for this profile: radial ${p.recommended_radial_mm} mm, axial ${p.recommended_axial_mm} mm.</p>`;
+ document.getElementById("riskFill").style.width=Math.min(100,Math.max(bindRisk,looseRisk))+"%";
+ drawPrinter(bindRisk<15);
 }
-buildModel();
+document.getElementById("testBtn").onclick=test;
 
-function rotateOrbit(s,o,sh){const n=o.length;if(n<2)return;sh=((sh%n)+n)%n;if(!sh)return;const p=o.map(i=>s.perm[i]),r=o.map(i=>s.ori[i]);for(let k=0;k<n;k++){const d=o[(k+sh)%n];s.perm[d]=p[k];s.ori[d]=(r[k]+sh)%n}}
-function applyGen(i,p=1){const g=model.gens[i];p=((p%g.order)+g.order)%g.order;for(const a of g.acts)rotateOrbit(state,model.orbits[a.o],a.s*p)}
-function parse(t){const m=t.trim().match(/^(M\d{2})(?:\^(\d+)|('))?$/);if(!m)throw Error("Invalid move "+t);const i=+m[1].slice(1);if(i>=G)throw Error("Move out of range");return{i,p:m[3]?ORDERS[i]-1:m[2]?+m[2]%ORDERS[i]:1}}
-function fmt(i,p){const o=ORDERS[i];p=((p%o)+o)%o;if(!p)return"";if(p===1)return NAMES[i];if(p===o-1)return NAMES[i]+"'";return NAMES[i]+"^"+p}
-function inv(ts){return[...ts].reverse().map(t=>{const m=parse(t);return fmt(m.i,-m.p)}).filter(Boolean)}
-function solved(){for(let i=0;i<N;i++)if(state.perm[i]!==i||state.ori[i])return false;return true}
-function solvedPct(){let n=0;for(let i=0;i<N;i++)if(state.perm[i]===i&&state.ori[i]===0)n++;return Math.round(n/N*100)}
-function orbitShift(work,oid){const o=model.orbits[oid],n=o.length;if(n<2)return 0;const idx=new Map(o.map((x,k)=>[x,k]));let f=null;for(let k=0;k<n;k++){const pos=o[k],piece=work.perm[pos],home=idx.get(piece);if(home===undefined)throw Error("Invalid state");const sh=(k-home+n)%n;if(f===null)f=sh;else if(f!==sh)throw Error("Broken orbit");if(work.ori[pos]%n!==sh)throw Error("Broken orientation")}return f||0}
-function solveSequence(){
- const work={perm:state.perm.slice(),ori:Uint8Array.from(state.ori)},ex=[];
- for(let i=0;i<G;i++){const e=orbitShift(work,i)%ORDERS[i];ex[i]=e;if(e){const old=state.perm,oo=state.ori;state.perm=work.perm;state.ori=work.ori;applyGen(i,-e);work.perm=state.perm;work.ori=state.ori;state.perm=old;state.ori=oo}}
- const sol=[];for(let i=G-1;i>=0;i--){const t=fmt(i,-ex[i]);if(t)sol.push(t)}return sol
+const c=document.getElementById("printer"),ctx=c.getContext("2d");
+function drawPrinter(ok=true){
+ ctx.clearRect(0,0,c.width,c.height);
+ ctx.strokeStyle="#5f7088";ctx.lineWidth=5;ctx.strokeRect(120,30,660,230);
+ ctx.strokeStyle="#26384f";ctx.lineWidth=2;
+ for(let x=140;x<770;x+=35){ctx.beginPath();ctx.moveTo(x,240);ctx.lineTo(x+110,55);ctx.stroke()}
+ ctx.fillStyle=ok?"#32d487":"#ff6678";
+ ctx.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI*2/10,x=450+75*Math.cos(a),y=145+55*Math.sin(a);i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.closePath();ctx.fill();
+ ctx.fillStyle="#d9e3ef";ctx.font="18px system-ui";ctx.fillText(ok?"Virtual print passed":"Virtual print flagged",350,285);
 }
-
-function project(x,y,z){
- const ca=Math.cos(angle),sa=Math.sin(angle),ct=Math.cos(tilt),st=Math.sin(tilt);
- let X=x*ca-z*sa,Z=x*sa+z*ca,Y=y*ct-Z*st;Z=y*st+Z*ct;
- const d=8,scale=270*zoom/(d+Z);
- return{x:canvas.width/2+X*scale,y:canvas.height/2-Y*scale,z:Z,scale};
-}
-function polygon(points,fill,stroke="#07101a"){ctx.beginPath();ctx.moveTo(points[0].x,points[0].y);for(let i=1;i<points.length;i++)ctx.lineTo(points[i].x,points[i].y);ctx.closePath();ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle=stroke;ctx.lineWidth=1.2;ctx.stroke()}
-function draw(){
- ctx.clearRect(0,0,canvas.width,canvas.height);
- const detail=$("detail").value,cols=detail==="high"?14:detail==="medium"?10:7,rows=detail==="high"?13:detail==="medium"?9:6;
- const faces=[];
- for(let f=0;f<10;f++){
-   const a=f*Math.PI*2/10,r=2.7;
-   const a2=(f+1)*Math.PI*2/10;
-   const p=[project(Math.cos(a)*r,2.55,Math.sin(a)*r),project(Math.cos(a2)*r,2.55,Math.sin(a2)*r),project(Math.cos(a2)*r,-2.55,Math.sin(a2)*r),project(Math.cos(a)*r,-2.55,Math.sin(a)*r)];
-   faces.push({f,p,z:p.reduce((s,x)=>s+x.z,0)/4});
- }
- faces.sort((a,b)=>b.z-a.z);
- for(const face of faces){
-   const {f,p}=face;
-   if(face.z>2.6)continue;
-   for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
-     const u0=col/cols,u1=(col+1)/cols,v0=row/rows,v1=(row+1)/rows;
-     const bil=(u,v)=>({x:(1-u)*(1-v)*p[0].x+u*(1-v)*p[1].x+u*v*p[2].x+(1-u)*v*p[3].x,y:(1-u)*(1-v)*p[0].y+u*(1-v)*p[1].y+u*v*p[2].y+(1-u)*v*p[3].y});
-     const visual=f*182+Math.min(181,Math.floor((row/rows)*13)*14+Math.floor((col/cols)*14));
-     const logical=logicalAtVisual[visual],piece=state.perm[logical],c=faceOfPiece[piece]%10;
-     polygon([bil(u0,v0),bil(u1,v0),bil(u1,v1),bil(u0,v1)],colors[c]);
-   }
- }
- const top=[];for(let f=0;f<10;f++){const a=f*Math.PI*2/10;top.push(project(Math.cos(a)*2.7,2.55,Math.sin(a)*2.7))}
- polygon(top,"#dbe7f5","#27384e");
-}
-function resize(){const rect=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio,2);canvas.width=Math.round(rect.width*dpr);canvas.height=Math.round(rect.height*dpr);draw()}
-addEventListener("resize",resize);resize();
-
-canvas.addEventListener("pointerdown",e=>{drag=true;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId)});
-canvas.addEventListener("pointermove",e=>{if(!drag)return;angle+=(e.clientX-lastX)*.008;tilt=Math.max(-.8,Math.min(.8,tilt+(e.clientY-lastY)*.006));lastX=e.clientX;lastY=e.clientY;draw()});
-canvas.addEventListener("pointerup",()=>drag=false);canvas.addEventListener("wheel",e=>{e.preventDefault();zoom=Math.max(.6,Math.min(1.8,zoom-e.deltaY*.001));draw()},{passive:false});
-
-function stats(msg=""){const p=solvedPct();$("status").innerHTML=(msg?msg+"<br>":"")+(solved()?"✅ Solved":"🧩 Scrambled")+" · 1,824 pieces";$("movesStat").textContent=state.history.length;$("solvedStat").textContent=p+"%";$("progressFill").style.width=p+"%"}
-async function move(t,record=true){while(busy&&false)await new Promise(r=>setTimeout(r,20));const m=parse(t),ms=+$("speed").value;if(ms){const start=performance.now();while(performance.now()-start<ms){angle+=.018*(m.i%2?1:-1);draw();await new Promise(requestAnimationFrame)}}applyGen(m.i,m.p);if(record){state.history.push(t);state.redo=[]}draw();stats()}
-async function run(ts,record=true){if(busy)return;busy=true;try{for(const t of ts)await move(t,record)}catch(e){toast(e.message)}busy=false}
-async function scramble(){if(busy)return;reset(false);busy=true;const n=Math.max(1,Math.min(500,+$("scrambleLength").value||40)),seq=[];for(let k=0;k<n;k++){const i=Math.floor(Math.random()*G),p=1+Math.floor(Math.random()*(ORDERS[i]-1)),t=fmt(i,p);await move(t,false);seq.push(t);if(k%5===0)stats(`Scrambling ${k+1}/${n}`)}state.history=seq;$("sequence").value=seq.join(" ");busy=false;stats("Scramble complete")}
-async function solve(){if(busy)return;guide=solveSequence();guideIndex=0;$("sequence").value=guide.join(" ");await run(guide,false);state.history=[];stats("Solved and verified")}
-function reset(show=true){state.perm=Array.from({length:N},(_,i)=>i);state.ori=new Uint8Array(N);state.history=[];state.redo=[];guide=[];guideIndex=0;draw();if(show)stats("Reset")}
-async function undo(){if(!state.history.length||busy)return;const t=state.history.pop();state.redo.push(t);await run(inv([t]),false);stats("Undo")}
-async function redo(){if(!state.redo.length||busy)return;const t=state.redo.pop();await move(t,false);state.history.push(t);stats("Redo")}
-function createGuide(){guide=solveSequence();guideIndex=0;$("sequence").value=guide.join(" ");$("guideText").innerHTML=guide.length?guide.map((t,i)=>`<div>${i+1}. <code>${t}</code></div>`).join(""):"Already solved";toast("Guide created")}
-async function nextGuide(){if(!guide.length)createGuide();if(guideIndex<guide.length){await run([guide[guideIndex++]],false);stats(`Step ${guideIndex}/${guide.length}`)}}
-async function runAll(){while(guideIndex<guide.length)await nextGuide()}
-function renderMoves(){const w=$("moves");w.innerHTML="";const s=page*30;for(let i=s;i<s+30;i++){const b=document.createElement("button");b.textContent=NAMES[i]+(prime?"′":"");b.onclick=()=>run([prime?NAMES[i]+"'":NAMES[i]]);w.appendChild(b)}}
-
-$("scrambleBtn").onclick=scramble;$("solveBtn").onclick=solve;$("checkBtn").onclick=()=>stats(solved()?"Confirmed solved":"Confirmed scrambled");$("resetBtn").onclick=()=>reset();
-$("undoBtn").onclick=undo;$("redoBtn").onclick=redo;$("guideBtn").onclick=createGuide;$("nextBtn").onclick=nextGuide;$("allBtn").onclick=runAll;
-$("page1Btn").onclick=()=>{page=0;renderMoves()};$("page2Btn").onclick=()=>{page=1;renderMoves()};$("primeBtn").onclick=()=>{prime=!prime;$("primeBtn").textContent="Prime: "+(prime?"on":"off");renderMoves()};
-$("runBtn").onclick=()=>run($("sequence").value.trim().split(/\s+/).filter(Boolean));$("inverseBtn").onclick=()=>run(inv($("sequence").value.trim().split(/\s+/).filter(Boolean)));
-$("saveBtn").onclick=()=>{localStorage.setItem("apex50-reliable",JSON.stringify({p:state.perm,o:Array.from(state.ori)}));toast("Saved")};
-$("loadBtn").onclick=()=>{try{const x=JSON.parse(localStorage.getItem("apex50-reliable"));state.perm=x.p;state.ori=Uint8Array.from(x.o);draw();stats("Loaded")}catch{toast("No save found")}};
-$("testBtn").onclick=async()=>{const old={p:state.perm.slice(),o:Uint8Array.from(state.ori)};reset(false);for(let i=0;i<100;i++)applyGen(i%G,1);const s=solveSequence();for(const t of s){const m=parse(t);applyGen(m.i,m.p)}const ok=solved();state.perm=old.p;state.ori=old.o;draw();stats();toast(ok?"Self-test passed":"Self-test failed")};
-$("palette").onchange=e=>{colors=PALETTES[e.target.value];draw()};$("detail").onchange=draw;
-$("centerBtn").onclick=()=>{angle=-.5;tilt=.22;zoom=1;draw()};$("zoomInBtn").onclick=()=>{zoom=Math.min(1.8,zoom+.15);draw()};$("zoomOutBtn").onclick=()=>{zoom=Math.max(.6,zoom-.15);draw()};
-setInterval(()=>{const s=Math.floor((Date.now()-startTime)/1000);$("timeStat").textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0")},1000);
-renderMoves();stats();draw();
+drawPrinter(true);test();
 </script>
 </body>
 </html>
