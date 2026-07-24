@@ -94,7 +94,7 @@ input[type=checkbox]{width:auto;transform:scale(1.15)}
         <button id="explodeBtn">Explode</button>
         <button id="labelsBtn">Glow</button>
         <button id="qualityBtn">Quality: High</button>
-        <button id="pauseBtn">Pause</button>
+        <button id="pauseBtn">Pause</button><button id="graphicsTestBtn">Graphics test</button>
       </div>
     </div>
     <div id="toast"></div>
@@ -439,77 +439,171 @@ function solutionFor(s){
   const c={perm:s.perm.slice(),ori:Uint8Array.from(s.ori)};sol.forEach(t=>applyToken(c,t));if(!isSolved(c))throw Error("Verification failed");return sol;
 }
 
-// ---------- THREE ----------
-if(!window.THREE){$("statusBadge").innerHTML='<span class="bad">The 3D library did not load. Check the internet connection and refresh.</span>';return}
-const host=$("canvasHost"),scene=new THREE.Scene();scene.background=new THREE.Color(0x070b16);
-scene.fog=new THREE.FogExp2(0x070b16,.022);
-const camera=new THREE.PerspectiveCamera(42,1,.1,100);camera.position.set(10.5,5.8,14.2);
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));host.appendChild(renderer.domElement);
-const controls=new THREE.OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.075;controls.minDistance=7;controls.maxDistance=27;controls.target.set(0,0,0);
-const geom=new THREE.BoxGeometry(.155,.155,.07);
-const mat=new THREE.MeshBasicMaterial({vertexColors:true});
-const mesh=new THREE.InstancedMesh(geom,mat,PIECES);
-mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-mesh.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(PIECES*3),3);
-scene.add(mesh);
-const frameMat=new THREE.MeshBasicMaterial({color:0x293551,wireframe:true,transparent:true,opacity:.42});
-const frame=new THREE.Mesh(new THREE.CylinderGeometry(3.62,3.62,6.25,10,1,true),frameMat);scene.add(frame);
-const capMat=new THREE.MeshBasicMaterial({color:0x18233b,transparent:true,opacity:.62,side:THREE.DoubleSide});
-const capG=new THREE.CircleGeometry(3.42,10);const topCap=new THREE.Mesh(capG,capMat),botCap=new THREE.Mesh(capG,capMat);
-topCap.rotation.x=-Math.PI/2;topCap.position.y=3.12;botCap.rotation.x=Math.PI/2;botCap.position.y=-3.12;scene.add(topCap,botCap);
-const dummy=new THREE.Object3D(),col=new THREE.Color(),positions=[];
+// ---------- THREE: rebuilt reliable graphics engine ----------
+if(!window.THREE){
+  $("statusBadge").innerHTML='<span class="bad">The 3D library did not load. Check the internet connection and refresh.</span>';
+  return;
+}
+
+const host=$("canvasHost");
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x070b16);
+
+const camera=new THREE.PerspectiveCamera(40,1,.1,100);
+camera.position.set(10.8,6.4,14.8);
+
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+renderer.outputEncoding=THREE.sRGBEncoding;
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+host.appendChild(renderer.domElement);
+
+const controls=new THREE.OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;
+controls.dampingFactor=.075;
+controls.minDistance=7;
+controls.maxDistance=28;
+controls.target.set(0,0,0);
+
+// Bright studio lighting.
+scene.add(new THREE.HemisphereLight(0xeaf4ff,0x111827,1.45));
+const keyLight=new THREE.DirectionalLight(0xffffff,2.2);
+keyLight.position.set(8,12,10);
+keyLight.castShadow=true;
+keyLight.shadow.mapSize.set(1024,1024);
+scene.add(keyLight);
+const fillLight=new THREE.DirectionalLight(0x8bb8ff,1.15);
+fillLight.position.set(-10,4,7);
+scene.add(fillLight);
+const rimLight=new THREE.DirectionalLight(0xff8fd4,.9);
+rimLight.position.set(2,-4,-10);
+scene.add(rimLight);
+
+// Solid decagonal mechanism body.
+const bodyMat=new THREE.MeshStandardMaterial({color:0x17233a,roughness:.34,metalness:.5,side:THREE.DoubleSide});
+const body=new THREE.Mesh(new THREE.CylinderGeometry(3.31,3.31,6.08,10,1,false),bodyMat);
+body.castShadow=true;body.receiveShadow=true;scene.add(body);
+
+const capMat=new THREE.MeshStandardMaterial({color:0x243450,roughness:.28,metalness:.52});
+const topCap=new THREE.Mesh(new THREE.CylinderGeometry(3.34,3.34,.12,10),capMat);
+topCap.position.y=3.1;topCap.castShadow=true;scene.add(topCap);
+const bottomCap=topCap.clone();bottomCap.position.y=-3.1;scene.add(bottomCap);
+
+// Reliable color rendering: one instanced mesh per face color.
+const tileGeometry=new THREE.BoxGeometry(.205,.205,.085);
+const colorMeshes=[];
+const colorMaterials=PALETTE.map(hex=>new THREE.MeshStandardMaterial({
+  color:hex,roughness:.26,metalness:.08,
+  emissive:new THREE.Color(hex).multiplyScalar(.055)
+}));
+for(let c=0;c<10;c++){
+  const im=new THREE.InstancedMesh(tileGeometry,colorMaterials[c],PIECES);
+  im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  im.castShadow=true;im.receiveShadow=true;im.count=0;
+  colorMeshes.push(im);scene.add(im);
+}
+
+// Dark seams around every colored tile.
+const seamGeometry=new THREE.BoxGeometry(.224,.224,.052);
+const seamMaterial=new THREE.MeshBasicMaterial({color:0x03060d});
+const seamMesh=new THREE.InstancedMesh(seamGeometry,seamMaterial,PIECES);
+seamMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+seamMesh.count=PIECES;scene.add(seamMesh);
+
+const dummy=new THREE.Object3D();
+const seamDummy=new THREE.Object3D();
+const positions=[];
+const pieceHomeFace=new Uint8Array(PIECES);
+const matrixBuckets=Array.from({length:10},()=>[]);
+
 function buildPositions(){
-  let idx=0;const perFace=182;
+  let idx=0;
+  const perFace=182;
   for(let f=0;f<10;f++){
-    const a=f*Math.PI*2/10,t=a+Math.PI/2,r=3.42;
+    const a=f*Math.PI*2/10,tangent=a+Math.PI/2,radius=3.47;
     for(let n=0;n<perFace;n++){
-      const c=n%14,row=Math.floor(n/14),across=(c-6.5)*.255,y=-2.96+(row+.5)*(5.92/13);
-      positions[idx++]={a,t,r,across,y,face:f,row,col:c};
+      const col=n%14,row=Math.floor(n/14),across=(col-6.5)*.255;
+      const y=-2.94+(row+.5)*(5.88/13);
+      positions[idx]={a,tangent,radius,across,y,face:f,row,col};
+      pieceHomeFace[idx]=f;
+      idx++;
     }
   }
-  positions[idx++]={a:0,t:Math.PI/2,r:.18,across:0,y:3.15,face:0,row:0,col:0};
-  positions[idx++]={a:Math.PI,t:Math.PI*1.5,r:.18,across:0,y:-3.15,face:5,row:0,col:0};
-  positions[idx++]={a:Math.PI/2,t:Math.PI,r:.22,across:0,y:3.15,face:2,row:0,col:0};
-  positions[idx++]={a:Math.PI*1.5,t:0,r:.22,across:0,y:-3.15,face:7,row:0,col:0};
+  const extras=[
+    {a:0,tangent:Math.PI/2,radius:.34,across:0,y:3.18,face:0,row:0,col:0},
+    {a:Math.PI,tangent:Math.PI*1.5,radius:.34,across:0,y:-3.18,face:5,row:0,col:0},
+    {a:Math.PI/2,tangent:Math.PI,radius:.52,across:0,y:3.18,face:2,row:0,col:0},
+    {a:Math.PI*1.5,tangent:0,radius:.52,across:0,y:-3.18,face:7,row:0,col:0}
+  ];
+  for(const p of extras){positions[idx]=p;pieceHomeFace[idx]=p.face;idx++}
 }
-buildPositions();$("loaderFill").style.width="65%";$("loadingText").textContent="Placing 1,824 rendered pieces…";
-function shapeOffsets(p,i){
+buildPositions();
+$("loaderFill").style.width="65%";
+$("loadingText").textContent="Building bright decagonal graphics…";
+
+function shapeOffsets(p){
   let radial=0,yoff=0,twist=0;
-  if(currentShape==="barrel")radial=.34*Math.cos((p.y/3.1)*Math.PI/2);
-  if(currentShape==="crown"){radial=.25*Math.sin(p.face*Math.PI*2/5);yoff=.15*Math.cos(p.face*Math.PI*2/5)}
-  if(currentShape==="wave"){radial=.23*Math.sin(p.y*1.7+p.face*.65);twist=.08*Math.sin(p.y*1.4)}
-  if(exploded)radial+=.8;
+  if(currentShape==="barrel")radial=.33*Math.cos((p.y/3.1)*Math.PI/2);
+  if(currentShape==="crown"){radial=.22*Math.sin(p.face*Math.PI*2/5);yoff=.14*Math.cos(p.face*Math.PI*2/5)}
+  if(currentShape==="wave"){radial=.20*Math.sin(p.y*1.7+p.face*.65);twist=.07*Math.sin(p.y*1.4)}
+  if(exploded)radial+=.72;
   return{radial,yoff,twist};
 }
+function isAffected(pieceIndex,genIndex){
+  if(genIndex<0)return false;
+  const oid=model.pieceOrbit[pieceIndex];
+  return model.generators[genIndex].actions.some(a=>a.oid===oid);
+}
+function colorForPosition(positionIndex){
+  return pieceHomeFace[state.perm[positionIndex]]%10;
+}
 function syncVisual(highlight=-1,phase=1){
+  for(const bucket of matrixBuckets)bucket.length=0;
   for(let i=0;i<PIECES;i++){
-    const p=positions[i],off=shapeOffsets(p,i),rr=p.r+off.radial;
-    let x=Math.cos(p.a+off.twist)*rr+Math.cos(p.t+off.twist)*p.across;
-    let z=Math.sin(p.a+off.twist)*rr+Math.sin(p.t+off.twist)*p.across;
+    const p=positions[i],off=shapeOffsets(p),angle=p.a+off.twist,radius=p.radius+off.radial;
+    let x=Math.cos(angle)*radius+Math.cos(p.tangent+off.twist)*p.across;
+    let z=Math.sin(angle)*radius+Math.sin(p.tangent+off.twist)*p.across;
     let y=p.y+off.yoff;
-    if(highlight>=0){
-      const g=model.generators[highlight];
-      const affected=g.actions.some(a=>model.orbits[a.oid].includes(i));
-      if(affected){const wobble=Math.sin(phase*Math.PI)*.18;x+=Math.cos(p.a)*wobble;z+=Math.sin(p.a)*wobble}
+    const affected=isAffected(i,highlight);
+    if(affected){
+      const lift=Math.sin(phase*Math.PI)*.16;
+      x+=Math.cos(angle)*lift;z+=Math.sin(angle)*lift;
     }
-    dummy.position.set(x,y,z);dummy.rotation.set(0,-p.a+Math.PI/2-off.twist,0);
-    const h=(state.perm[i]*31+state.ori[i]*17+i*7)>>>0;
-    const depth=1+((h>>>5)%3)*.12;dummy.scale.set(1,1,depth);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);
-    col.setHex(PALETTE[(h+p.face)%10]);if(glow)col.offsetHSL(0,.12,.12);mesh.setColorAt(i,col);
+    dummy.position.set(x,y,z);
+    dummy.rotation.set(0,-angle+Math.PI/2,0);
+    dummy.scale.set(1,1,affected?1.34:1);
+    dummy.updateMatrix();
+    matrixBuckets[colorForPosition(i)].push(dummy.matrix.clone());
+
+    seamDummy.position.set(x-Math.cos(angle)*.052,y,z-Math.sin(angle)*.052);
+    seamDummy.rotation.copy(dummy.rotation);
+    seamDummy.scale.set(1.10,1.10,.82);
+    seamDummy.updateMatrix();
+    seamMesh.setMatrixAt(i,seamDummy.matrix);
   }
-  mesh.instanceMatrix.needsUpdate=true;mesh.instanceColor.needsUpdate=true;
+  for(let c=0;c<10;c++){
+    const im=colorMeshes[c],bucket=matrixBuckets[c];
+    im.count=bucket.length;
+    for(let j=0;j<bucket.length;j++)im.setMatrixAt(j,bucket[j]);
+    im.instanceMatrix.needsUpdate=true;
+    im.material.emissiveIntensity=glow?.45:.08;
+  }
+  seamMesh.instanceMatrix.needsUpdate=true;
 }
 syncVisual();
+$("loaderFill").style.width="88%";
+$("loadingText").textContent="Starting graphics and solver…";
 
 function applyQuality(){
   const levels=[
-    {name:"High",ratio:1.6,fog:.022},
-    {name:"Medium",ratio:1.15,fog:.018},
-    {name:"Battery",ratio:.8,fog:.012}
+    {name:"High",ratio:1.5,shadows:true},
+    {name:"Medium",ratio:1.05,shadows:false},
+    {name:"Battery",ratio:.75,shadows:false}
   ];
   const q=levels[qualityLevel];
   renderer.setPixelRatio(Math.min(devicePixelRatio,q.ratio));
-  scene.fog.density=q.fog;
+  renderer.shadowMap.enabled=q.shadows;
   $("qualityBtn").textContent="Quality: "+q.name;
   resize();
 }
@@ -517,8 +611,10 @@ function updateSessionClock(){
   const sec=Math.floor((Date.now()-sessionStart)/1000),m=Math.floor(sec/60),s=String(sec%60).padStart(2,"0");
   $("timeMetric").textContent=m+":"+s;
 }
-
-function resize(){const w=host.clientWidth,h=host.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+function resize(){
+  const w=host.clientWidth,h=host.clientHeight;
+  renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+}
 addEventListener("resize",resize);resize();
 (function loop(){requestAnimationFrame(loop);controls.update();renderer.render(scene,camera)})();
 
@@ -667,7 +763,7 @@ $("runBtn").onclick=()=>runTokens($("sequence").value.trim().split(/\s+/).filter
 $("inverseBtn").onclick=()=>{try{runTokens(invert($("sequence").value.trim().split(/\s+/).filter(Boolean)))}catch(e){setStatus(e.message,"bad")}};
 $("copyBtn").onclick=async()=>{try{await navigator.clipboard.writeText($("sequence").value);toast("Sequence copied")}catch{toast("Copy unavailable")}};
 $("saveBtn").onclick=saveSlot;$("loadBtn").onclick=loadSlot;$("exportBtn").onclick=exportState;$("importBtn").onclick=importState;$("testBtn").onclick=selfTest;
-$("cameraBtn").onclick=()=>{camera.position.set(10.5,5.8,14.2);controls.target.set(0,0,0);controls.update()};
+$("cameraBtn").onclick=()=>{camera.position.set(10.8,6.4,14.8);controls.target.set(0,0,0);controls.update()};
 $("explodeBtn").onclick=()=>{exploded=!exploded;$("explodeBtn").textContent=exploded?"Assemble":"Explode";syncVisual()};
 $("labelsBtn").onclick=()=>{glow=!glow;$("labelsBtn").textContent=glow?"Normal":"Glow";syncVisual()};
 
@@ -680,10 +776,24 @@ $("moveFilter").oninput=renderMoves;
 $("paletteMode").onchange=e=>{
   activePalette=e.target.value;PALETTE=PALETTES[activePalette].slice();
   $("legend").innerHTML="";
-  PALETTE.forEach(c=>{const d=document.createElement("div");d.className="swatch";d.style.background="#"+c.toString(16).padStart(6,"0");$("legend").appendChild(d)});
+  PALETTE.forEach((c,i)=>{
+    const d=document.createElement("div");d.className="swatch";
+    d.style.background="#"+c.toString(16).padStart(6,"0");
+    $("legend").appendChild(d);
+    colorMaterials[i].color.setHex(c);
+    colorMaterials[i].emissive.setHex(c);
+    colorMaterials[i].emissive.multiplyScalar(.055);
+    colorMaterials[i].needsUpdate=true;
+  });
   syncVisual();toast("Palette changed");
 };
 $("qualityBtn").onclick=()=>{qualityLevel=(qualityLevel+1)%3;applyQuality()};
+$("graphicsTestBtn").onclick=()=>{
+  const old=state.perm.slice();
+  for(let i=0;i<PIECES;i++)state.perm[i]=(i+Math.floor(i/17)*37)%PIECES;
+  syncVisual();toast("Showing all ten colors");
+  setTimeout(()=>{state.perm=old;syncVisual();toast("Graphics test complete")},1500);
+};
 $("pauseBtn").onclick=()=>{paused=!paused;$("pauseBtn").textContent=paused?"Resume":"Pause";toast(paused?"Animations paused":"Animations resumed")};
 document.addEventListener("keydown",e=>{
   if(["INPUT","TEXTAREA","SELECT"].includes(document.activeElement.tagName))return;
